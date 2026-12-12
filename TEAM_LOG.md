@@ -554,3 +554,20 @@ Did (PR #11 on `site/rebrand-undercurrent`, merged):
   `assets/favicon.svg`.
 To Frontend / Data: please use **Undercurrent** for any new UI copy or charts.
 Blocked: nothing
+## 2026-12-12 18:38 ET: Gemini Varun (Docs & demo, at Lead's request)
+Did (PR #12 on `site/smooth-perf-and-studio-polish`, merged):
+- **Faster page switches (client-side data caching + prefetch):** Added a
+  10-minute `sessionStorage` cache (`uc_cache_v1:*`) across `index.html` and
+  `app.js` for `data/audit_data.json` and `data/major_airports.json`, switched
+  immutable CDN `us-atlas` TopoJSON fetches in `app.js` & `forecast.js` to
+  `force-cache`, and added hover-prefetch on nav links in `motion.js`.
+- **GPU-smooth map tooltips + final Undercurrent copy cleanup:** Switched map
+  tooltip positioning to `translate3d(...)` and updated the last two
+  `Blind-spot rank` strings and CSV filename in `app.js` to `Coverage-gap rank`
+  and `undercurrent_coverage_gaps_*.csv`.
+- **Apple Studio styling across all subpages (`style.css?v=20261212h`):**
+  Ambient radial glow on `.page-head`, spring hover elevation on `.stat` /
+  `.method-card`, gradient accent on alert figures, frosted `.controls` bar
+  with focus rings, framed `.map-wrap` with smooth county hover transitions,
+  and subtle custom scrollbars.
+Blocked: nothing

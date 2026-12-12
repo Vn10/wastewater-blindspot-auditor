@@ -897,10 +897,20 @@
       drawSpark(FALLBACK.start, FALLBACK.series);
       drawWaffle(FALLBACK.pct_covered);
 
-      fetch("data/audit_data.json", { cache: "no-cache" })
-        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-        .then(render)
-        .catch(function (err) { console.warn("Using snapshot data:", err.message); });
+      (function loadAudit() {
+        var key = "uc_cache_v1:data/audit_data.json";
+        try {
+          var cached = JSON.parse(sessionStorage.getItem(key) || "null");
+          if (cached && Date.now() - cached.t < 600000) { render(cached.d); return; }
+        } catch (e) {}
+        fetch("data/audit_data.json", { cache: "default" })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (d) {
+            try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+            render(d);
+          })
+          .catch(function (err) { console.warn("Using snapshot data:", err.message); });
+      })();
     })();
   </script>
 </body>

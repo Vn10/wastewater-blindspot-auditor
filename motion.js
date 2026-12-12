@@ -131,4 +131,17 @@
     var mo = new MutationObserver(function () { register(main); });
     mo.observe(main, { childList: true, subtree: true });
   }
+  // 6. Instant hover-prefetch for internal nav links so cross-page switches feel like an SPA
+  var prefetched = {};
+  function prefetchUrl(href) {
+    if (!href || prefetched[href] || href.indexOf("http") === 0 || href.indexOf("#") === 0) return;
+    prefetched[href] = true;
+    var link = document.createElement("link");
+    link.rel = "prefetch";
+    link.href = href;
+    document.head.appendChild(link);
+  }
+  document.querySelectorAll(".nav-links a[href]").forEach(function (a) {
+    a.addEventListener("pointerenter", function () { prefetchUrl(a.getAttribute("href")); }, { passive: true, once: true });
+  });
 })();
