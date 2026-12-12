@@ -4,7 +4,7 @@
 
 [![Live Site](https://img.shields.io/badge/Live_Site-GitHub_Pages-0071e3)](https://vn10.github.io/wastewater-blindspot-auditor/)
 [![CDC Data](https://img.shields.io/badge/CDC_NWSS_Data-Through_2026--12--08-248a3d)](https://data.cdc.gov/d/j9g8-acpt)
-[![Pathogens](https://img.shields.io/badge/Datasets_Merged-6_Pathogens-ff7a1a)](#public-data-sources)
+[![Pathogens](https://img.shields.io/badge/Datasets_Merged-6_Pathogens-ff7a1a)](#methodology--public-data-sources)
 [![Zero Dependencies](https://img.shields.io/badge/Pipeline-Python_3.8%2B_Stdlib-1d1d1f)](#2-refresh-the-data-pipeline)
 
 **Explore the live app:**
@@ -188,6 +188,6 @@ cd scripts && python3 test_forecast_spread.py   # requires numpy
 - **Varun Nadiveedi** — Lead, Product Pitch, QA & Deploy
 - **Aarya Venkat** — Frontend (`index.html`, `map.html`, `rankings.html`, `method.html`, `app.js`, `style.css`)
 - **Aditya Adhikari** — Data Pipeline, Forecast & Audit (`scripts/`, `data/`, `forecast.html`, `docs/forecast-spec.md`)
-- **Docs & Demo** — `README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`, `slides/`, `landing/`
+- **Docs & Demo** — [README.md](README.md), [DEMO.md](DEMO.md), [AI_USAGE.md](AI_USAGE.md), [SUBMISSION.md](SUBMISSION.md), [slides/](slides/)
 
 See [AI_USAGE.md](AI_USAGE.md) and [`method.html#built`](https://vn10.github.io/wastewater-blindspot-auditor/method.html#built) for our full AI-use disclosure.
