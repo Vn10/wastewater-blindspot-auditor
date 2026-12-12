@@ -16,7 +16,24 @@ const STATUS = {
   dark: { label: "Gone dark", color: "var(--dark)" },
   none: { label: "No site in CDC data", color: "var(--none)" },
 };
-const RANK = { active: 0, stale: 1, dark: 2 };
+const RANK = { active: 0, stale: 1, dark: 2, none: 3 };
+
+// The map's county shapes (us-atlas) predate 2022. The data uses newer codes:
+// Connecticut's 9 planning regions replaced its 8 counties, and Alaska's
+// Valdez-Cordova (02261) split into Chugach (02063) and Copper River (02066).
+// Each old shape is colored from the newer area(s) it covers. Mirrors
+// CT_OLD_TO_REGION in scripts/fetch_cdc_data.py.
+const SHAPE_TO_DATA = {
+  "09001": ["09120", "09190"], // Fairfield  -> Greater Bridgeport, Western
+  "09003": ["09110"],          // Hartford   -> Capitol
+  "09005": ["09160"],          // Litchfield -> Northwest Hills
+  "09007": ["09130"],          // Middlesex  -> Lower CT River Valley
+  "09009": ["09170", "09140"], // New Haven  -> South Central, Naugatuck Valley
+  "09011": ["09180"],          // New London -> Southeastern
+  "09013": ["09110"],          // Tolland    -> Capitol
+  "09015": ["09150"],          // Windham    -> Northeastern
+  "02261": ["02063", "02066"], // Valdez-Cordova -> Chugach, Copper River
+};
 const TABLE_ROWS = 100;
 
 const fmt = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-US"));
@@ -181,6 +198,39 @@ function update() {
   renderTable();
 }
 
+// Record to show for a map shape: the county itself, or a combination of the
+// newer areas an old shape covers (see SHAPE_TO_DATA).
+function shapeRecord(id) {
+  if (state.results[id]) return state.results[id];
+  const parts = (SHAPE_TO_DATA[id] || []).map((f) => state.results[f]).filter(Boolean);
+  if (!parts.length) return null;
+  if (parts.length === 1) return { ...parts[0], shapeNote: true, parts };
+  const pop = parts.reduce((t, c) => t + c.population, 0);
+  const uncovered = parts.reduce((t, c) => t + c.uncovered, 0);
+  return {
+    fips: id,
+    name: parts.map((c) => c.name.split(", ")[0]).join(" + ") + ", " + parts[0].stateName,
+    stateName: parts[0].stateName,
+    population: pop,
+    status: parts.map((c) => c.status).sort((a, b) => RANK[a] - RANK[b])[0],
+    coverage: pop ? 1 - uncovered / pop : 0,
+    uncovered,
+    sitesTotal: parts.reduce((t, c) => t + c.sitesTotal, 0),
+    sitesActive: parts.reduce((t, c) => t + c.sitesActive, 0),
+    sitesStale: parts.reduce((t, c) => t + c.sitesStale, 0),
+    sitesDark: parts.reduce((t, c) => t + c.sitesDark, 0),
+    lastReport: parts.reduce((m, c) => (c.lastReport && c.lastReport > m ? c.lastReport : m), "") || null,
+    airports: [...new Set(parts.flatMap((c) => c.airports))],
+    rank: Math.min(...parts.map((c) => c.rank || Infinity)),
+    shapeNote: true,
+    parts,
+  };
+}
+
+function shapeIsSelected(id) {
+  return id === state.selected || (SHAPE_TO_DATA[id] || []).includes(state.selected);
+}
+
 function filters() {
   return {
     st: $("f-state").value,
@@ -206,7 +256,7 @@ function renderStatic() {
 
   $("legend").innerHTML = Object.entries(STATUS)
     .map(([, s]) => `<span><i class="swatch" style="background:${s.color}"></i>${s.label}</span>`)
-    .join("") + `<span><i class="swatch" style="background:var(--nodata)"></i>No Census match</span>`;
+    .join("");
 
   const caveats = [
     ...(data.method.caveats || []),
@@ -315,7 +365,10 @@ function drawMap(us) {
     byCounty.get(f).push(a.code);
   }
   const featureById = new Map(state.features.map((f) => [f.id, f]));
+  const dataToShape = {};
+  for (const [shape, parts] of Object.entries(SHAPE_TO_DATA)) for (const p of parts) dataToShape[p] = shape;
   const pins = [...byCounty]
+    .map(([f, codes]) => [featureById.has(f) ? f : dataToShape[f], codes])
     .filter(([f]) => featureById.has(f))
     .map(([f, codes]) => {
       const [x, y] = path.centroid(featureById.get(f));
@@ -333,21 +386,21 @@ function paintMap() {
   const f = filters();
   gCounties
     .attr("fill", (d) => {
-      const c = state.results[d.id];
+      const c = shapeRecord(d.id);
       return c ? STATUS[c.status].color : "var(--nodata)";
     })
-    .classed("faded", (d) => !matches(state.results[d.id], f))
-    .classed("selected", (d) => d.id === state.selected);
+    .classed("faded", (d) => !matches(shapeRecord(d.id), f))
+    .classed("selected", (d) => shapeIsSelected(d.id));
   gAirports.select("circle")
     .classed("uncovered", (d) => {
-      const c = state.results[d.fips];
+      const c = shapeRecord(d.fips);
       return !c || c.sitesActive === 0;
     });
 }
 
 function showTip(event, fips) {
   const tip = $("tooltip");
-  const c = state.results[fips];
+  const c = shapeRecord(fips);
   const wrap = document.querySelector(".map-wrap").getBoundingClientRect();
   if (!c) {
     tip.innerHTML = `<b>County ${escapeHtml(fips)}</b><div>No matching Census record.</div>`;
@@ -360,7 +413,8 @@ function showTip(event, fips) {
       <div class="row"><span>Sites (active / stale / dark)</span><span>${c.sitesActive} / ${c.sitesStale} / ${c.sitesDark}</span></div>
       <div class="row"><span>Last report</span><span>${c.lastReport || "never"}</span></div>
       ${c.airports.length ? `<div class="row"><span>Airports</span><span>${c.airports.join(", ")}</span></div>` : ""}
-      ${c.rank ? `<div class="row"><span>Blind-spot rank</span><span>#${fmt(c.rank)}</span></div>` : ""}`;
+      ${c.rank && isFinite(c.rank) ? `<div class="row"><span>Blind-spot rank</span><span>#${fmt(c.rank)}</span></div>` : ""}
+      ${c.shapeNote ? `<div class="tip-note">Map outline predates 2022. Figures are for ${escapeHtml(c.parts.map((p) => p.name.split(", ")[0]).join(" and "))}.</div>` : ""}`;
   }
   tip.hidden = false;
   let x = event.clientX - wrap.left + 14;
@@ -377,8 +431,9 @@ function hideTip() { $("tooltip").hidden = true; }
 function select(fips) {
   state.selected = state.selected === fips ? null : fips;
   paintMap();
+  const sel = new Set([state.selected, ...(SHAPE_TO_DATA[state.selected] || [])]);
   document.querySelectorAll("#ranked tbody tr").forEach((tr) =>
-    tr.classList.toggle("selected", tr.dataset.fips === state.selected));
+    tr.classList.toggle("selected", sel.has(tr.dataset.fips)));
 }
 
 /* ---------------- Table + export ---------------- */
