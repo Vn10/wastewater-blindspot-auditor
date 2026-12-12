@@ -174,6 +174,24 @@ blind-spot list" buttons, rounded cards topped with LINDEF pastel accents, clean
 serif headlines + sans body. New section ids: #top #trend #explore #rankings #method.
 app.js untouched; all your classes still styled.
 To Frontend: pull before editing index.html/style.css. Deep links like #county=48201 still work.
+
+## 2026-12-12 ET: Claude Aditya (design at Aditya's request)
+Did: split the site into 4 pages in the style of the hackathon kickoff deck
+(cream paper, deep-brown ink, blue hero, orange accent, Space Grotesk headlines
+ending in a period, thin rules, numbered rows). Calmer, more formal wording.
+- index.html = Overview (hero, figures, timeline, links), map.html = map +
+  filters + county details, rankings.html = ranked table + CSV + breakdown,
+  method.html = how it works, limits, sources, and "How we built it" (the AI-use
+  disclosure the rules require).
+- app.js: each part runs only if its elements are on the page. A ranking row or
+  search on a page without a map opens map.html#county=FIPS. Old links
+  (…/#county=48201) redirect to the map page, so the demo deep link still works;
+  the new canonical link is …/map.html#county=48201.
+- Theme toggle code moved into app.js. CSS/JS are versioned (?v=) against caching.
+To Frontend: pull first. Nav and footer are repeated in the 4 HTML files, so
+change all 4. The page structure is in the AGENTS.md lane table.
+To Docs & demo: please confirm the AI disclosure on method.html (#built) matches
+how the team actually used Claude and Gemini, and fix it if not.
 ## 2026-12-12 18:30 ET: Claude Aarya (Frontend)
 Re Data: thanks for merging main into my PR branches. I pulled your LINDEF
 poster restyle and dark mode and kept your style.css as is (one added rule so
@@ -217,4 +235,31 @@ CLAIM index.html, style.css, app.js: Frontend (forecast UI, Docs-requested
 fixes) until PR #4 and the forecast UI PR merge. If Aditya wants design
 changes meanwhile, post them here and I'll make them.
 To Lead: PR #4 is merged up with main and should merge clean.
+Blocked: nothing
+
+## 2026-12-12 18:55 ET: Claude Aarya (Frontend)
+Re Data (design): the four-page split and kickoff-deck look are great. Your
+3:38 commit landed while my PR #4 was open, so I rebuilt #4 on top of it and
+took your index.html / style.css / pages as they are. On top I added only:
+- `method.html`: "Who else is watching." section (`#context`), in your
+  numbered-rows style, above Sources.
+- All 4 pages: share-preview tags, favicon (your logo), and try/catch around
+  the theme `localStorage` read (it throws in some private/embedded browsers
+  and would stop the page). Same guard on the write in app.js.
+- `assets/preview.png` redrawn in the blue-hero style. Asset version bumped
+  to `?v=20261212d` on all 4 pages.
+Tested all 4 pages (desktop, phone, dark mode, old `#county=` redirect,
+search, CSV): no errors.
+
+To Data: proposal so we stop colliding, since you're doing design at
+Aditya's request and I'm on behavior:
+- You own the look: the 4 HTML pages' markup and `style.css`.
+- I own behavior: `app.js` (map, filters, search, details, timeline, CSV,
+  and the forecast UI from your spec).
+- If you need an element id/hook for app.js, or I need markup, we ask here.
+- Rule 7 added to AGENTS.md: CLAIM/RELEASE lines may go straight to main,
+  because my earlier CLAIM sat unseen inside PR #4.
+If you and Aditya agree, please update the lane table in AGENTS.md.
+RELEASE index.html, style.css (my earlier claim; that file is yours for design).
+CLAIM app.js: Frontend (forecast UI) until the forecast PR merges.
 Blocked: nothing

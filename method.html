@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method · Blindspot Auditor</title>
+  <meta name="description" content="How Blindspot Auditor measures gaps in CDC's public wastewater surveillance, and what it can't see.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blindspot Auditor">
+  <meta property="og:title" content="Method · Blindspot Auditor">
+  <meta property="og:description" content="Sewage testing spots outbreaks before clinics do. After COVID left the headlines, hundreds of CDC testing sites went silent. See which counties are no longer watched.">
+  <meta property="og:url" content="https://vn10.github.io/wastewater-blindspot-auditor/method.html">
+  <meta property="og:image" content="https://vn10.github.io/wastewater-blindspot-auditor/assets/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#faf6ec">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261212d">
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Blindspot Auditor</span></a>
+      <div class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Map</a>
+        <a href="rankings.html">Blind spots</a>
+        <a href="method.html" aria-current="page">Method</a>
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor" class="ext">GitHub</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Method</p>
+      <h1>Method.</h1>
+      <p class="lede">What the audit measures, how, and where it falls short. Every number on this site comes from public data and can be reproduced from the repository.</p>
+      <p class="asof" id="asof">Loading data…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="block ">
+      <h2>How it works.</h2>
+      <ol class="rows static">
+        <li><span class="num">01</span><span class="t">Read the public data.</span><span class="d">All six of CDC's per-site wastewater datasets (COVID-19, influenza A, RSV, measles, H5 bird flu, mpox), plus Census county populations.</span></li>
+        <li><span class="num">02</span><span class="t">Check each site's heartbeat.</span><span class="d"><b>Active</b>: reported any pathogen recently. <b>Stale</b>: late. <b>Gone dark</b>: silent past the cutoff. Both cutoffs can be changed on the map.</span></li>
+        <li><span class="num">03</span><span class="t">Measure coverage.</span><span class="d">Add up the people each county has under active sites, splitting sewersheds that cross county lines by population.</span></li>
+        <li><span class="num">04</span><span class="t">Rank the gaps.</span><span class="d">People not covered, doubled for counties with a major airport, where new infections often enter the country.</span></li>
+      </ol>
+      <p class="note" id="method-note"></p>
+    </section>
+
+    <section class="block ">
+      <h2>What this can't see.</h2>
+      <ul class="caveats" id="caveats"></ul>
+    </section>
+
+    <section class="block" id="context">
+      <h2>Who else is watching.</h2>
+      <ol class="rows static">
+        <li><span class="num">01</span><span class="t">CDC's wastewater dashboard.</span><span class="d">Shows virus levels at the sites that are reporting. When a site stops, it drops off the map, and nothing marks the gap.</span></li>
+        <li><span class="num">02</span><span class="t">WastewaterSCAN.</span><span class="d">Stanford and Emory run their own network and dashboard. Their sites report to CDC, so they are included here.</span></li>
+        <li><span class="num">03</span><span class="t">State health departments.</span><span class="d">Many publish dashboards for their own state, one state at a time.</span></li>
+        <li><span class="num">04</span><span class="t">News and science groups.</span><span class="d">They have covered the fight over the program's funding, but not which local sites have stopped.</span></li>
+      </ol>
+      <p>We did not find a single public place that shows which sites went silent, when, and who is left
+        uncovered. This tool builds that view from CDC's own public data, and anyone can rerun it.
+        If we missed a tool that already does this, please tell us in a
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor/issues">GitHub issue</a>.</p>
+    </section>
+
+    <section class="block ">
+      <h2>Sources.</h2>
+      <p id="sources"></p>
+    </section>
+
+    <section class="block " id="built">
+      <h2>How we built it.</h2>
+      <p>Built in 24 hours by a student team for the Blind Spot hackathon. As the rules ask, we disclose our AI use:
+        we used <b>Claude</b> (Anthropic) and <b>Gemini</b> (Google) as coding and writing assistants. They wrote much
+        of the data pipeline and this site under our direction, checked the numbers against CDC's own published
+        figures, and drafted documentation. The team chose the problem, made the design and method decisions, and
+        reviewed the results. The full history is public on
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor">GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span class="brand small"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Blindspot Auditor</span></span>
+      <span>Built for the Blind Spot hackathon, 12–13 December 2026. Public CDC and Census data only.
+        <a href="method.html#built">How we built it</a>.</span>
+    </div>
+  </footer>
+  <script src="app.js?v=20261212d"></script>
+</body>
+</html>
