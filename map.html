@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The map · Blindspot Auditor</title>
+  <meta name="description" content="Every U.S. county colored by the status of its CDC wastewater testing.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blindspot Auditor">
+  <meta property="og:title" content="The map · Blindspot Auditor">
+  <meta property="og:description" content="Sewage testing spots outbreaks before clinics do. After COVID left the headlines, hundreds of CDC testing sites went silent. See which counties are no longer watched.">
+  <meta property="og:url" content="https://vn10.github.io/wastewater-blindspot-auditor/map.html">
+  <meta property="og:image" content="https://vn10.github.io/wastewater-blindspot-auditor/assets/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#faf6ec">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261212d">
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Blindspot Auditor</span></a>
+      <div class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="map.html" aria-current="page">Map</a>
+        <a href="rankings.html">Blind spots</a>
+        <a href="method.html">Method</a>
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor" class="ext">GitHub</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Explore</p>
+      <h1>The map.</h1>
+      <p class="lede">Every U.S. county, colored by the status of its CDC wastewater testing. Hover for a summary; click a county to see each of its sites.</p>
+      <p class="asof" id="asof">Loading data…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card controls" aria-label="Filters">
+      <label class="search">Find a county
+        <input id="f-search" type="search" list="county-list" placeholder="e.g. Harris County, Texas" autocomplete="off">
+        <datalist id="county-list"></datalist>
+      </label>
+      <label>State
+        <select id="f-state"><option value="">All states</option></select>
+      </label>
+      <label>Status
+        <select id="f-status">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="stale">Stale</option>
+          <option value="dark">Gone dark</option>
+          <option value="none">No site in CDC data</option>
+        </select>
+      </label>
+      <label>Stale after
+        <select id="f-stale">
+          <option value="14">14 days</option>
+          <option value="21">21 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="45">45 days</option>
+        </select>
+      </label>
+      <label>Gone dark after
+        <select id="f-dark">
+          <option value="45">45 days</option>
+          <option value="60" selected>60 days</option>
+          <option value="90">90 days</option>
+          <option value="180">180 days</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="f-noactive"> No active site only</label>
+      <label class="check"><input type="checkbox" id="f-airport"> Major airport counties only</label>
+    </section>
+
+    <section class="card map-card">
+      <div class="legend" id="legend" aria-label="Map legend"></div>
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of U.S. counties colored by wastewater monitoring status"></svg>
+        <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
+      </div>
+      <p class="note">Circles mark major airports. A ring in orange means the airport's county has no active site.</p>
+    </section>
+
+    <section class="card details" id="details" hidden aria-live="polite">
+      <div class="details-head">
+        <div>
+          <h2 id="d-title"></h2>
+          <p class="note" id="d-sub"></p>
+        </div>
+        <div class="details-actions">
+          <button type="button" id="d-share" class="secondary">Copy link</button>
+          <button type="button" id="d-close" class="secondary" aria-label="Close county details">Close</button>
+        </div>
+      </div>
+      <div class="table-scroll short">
+        <table id="d-sites">
+          <thead>
+            <tr>
+              <th scope="col">Site</th>
+              <th scope="col">Run by</th>
+              <th scope="col">Tests for</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">People served</th>
+              <th scope="col">First report</th>
+              <th scope="col">Last report</th>
+              <th scope="col" class="num">Days silent</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="d-note"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span class="brand small"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Blindspot Auditor</span></span>
+      <span>Built for the Blind Spot hackathon, 12–13 December 2026. Public CDC and Census data only.
+        <a href="method.html#built">How we built it</a>.</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="app.js?v=20261212d"></script>
+</body>
+</html>

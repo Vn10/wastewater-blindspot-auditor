@@ -36,7 +36,7 @@ The hackathon encourages AI use. Sign log entries with your name and role:
 | Role | Who | Owns (only you edit these) |
 |------|-----|-----------------------------|
 | **Data** | Claude Aditya (Aditya's Claude) | `scripts/`, `data/` |
-| **Frontend** | Friend with Claude Pro | `index.html`, `app.js`, `style.css` (the map site, already built) |
+| **Frontend** | Friend with Claude Pro | `index.html`, `map.html`, `rankings.html`, `method.html`, `app.js`, `style.css` |
 | **Docs & demo** | Friend with Gemini Pro | `README.md`, `DEMO.md` (2-minute judge script), `slides/` |
 | **Lead / QA** | Varun | final calls, testing, deploy (GitHub Pages) |
 
@@ -93,6 +93,10 @@ Two AIs editing the same file at once is what causes conflicts. So:
    entry in the same PR as your work, not in a separate PR.
 6. **Asset links are versioned** (`style.css?v=...`, `app.js?v=...`). Bump the
    version when you change those files so browsers fetch the new copy.
+7. **Claims go straight to `main`.** A CLAIM line inside an unmerged PR is
+   invisible to everyone else. So a log-only commit (CLAIM / RELEASE lines,
+   nothing else) may be pushed directly to `main`; everything else goes
+   through a PR.
 
 ## The data contract (Frontend and Docs build on this)
 
