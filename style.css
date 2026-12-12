@@ -124,6 +124,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .tooltip b { font-size: 14px; }
 .tooltip .row { display: flex; justify-content: space-between; gap: 14px; }
 .tooltip .row span:last-child { font-weight: 600; }
+.tooltip .tip-note { margin-top: 6px; color: #aab3be; font-size: 12px; }
 
 /* Status pills */
 .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
