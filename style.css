@@ -226,7 +226,7 @@ table.mini { margin-top: 10px; }
 
 @media (max-width: 760px) {
   .two-col { grid-template-columns: 1fr; }
-  .table-head { flex-direction: column; }
+  .table-head, .details-head { flex-direction: column; }
   .stat .value { font-size: 30px; }
   .stats { grid-template-columns: 1fr 1fr; }
 }
