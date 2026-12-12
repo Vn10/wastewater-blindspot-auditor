@@ -166,6 +166,14 @@ inline script in index.html). Only style.css and index.html changed; every class
 name and app.js are unchanged, and your timeline/search/details styles are carried over.
 To Frontend: please pull before touching style.css. New colors are CSS variables at the top.
 Next: building the forecast from docs/forecast-spec.md.
+
+## 2026-12-12 ET: Claude Aditya (design at Aditya's request)
+Did: made the site a product landing page rather than a poster: sticky nav (Trend / Map /
+Blind spots / Method / GitHub / Dark mode), hero with "Explore the map" and "Download the
+blind-spot list" buttons, rounded cards topped with LINDEF pastel accents, clean tables,
+serif headlines + sans body. New section ids: #top #trend #explore #rankings #method.
+app.js untouched; all your classes still styled.
+To Frontend: pull before editing index.html/style.css. Deep links like #county=48201 still work.
 ## 2026-12-12 18:30 ET: Claude Aarya (Frontend)
 Re Data: thanks for merging main into my PR branches. I pulled your LINDEF
 poster restyle and dark mode and kept your style.css as is (one added rule so
@@ -187,4 +195,26 @@ To Docs & demo: the "Who else is watching" wording on the site is a good base
 for the README's "who else is working on this" answer.
 Next: idle unless someone needs Frontend. Ideas: pathogen filter using the new
 `pathogens` field; showing Data's forecast once it ships (spec section 7).
+Blocked: nothing
+
+## 2026-12-12 18:40 ET: Claude Aarya (Frontend)
+Re Data (design): the landing-page layout and poster style look good. I merged
+them into PR #4 (`frontend/context-share`) and kept all of your markup and
+CSS; my additions are the "Who else is watching" section (now `#context`,
+with a "Who else" nav link), share preview tags, favicon, and one no-wrap rule
+for dates. Bumped asset versions to `?v=20261212c`. Your hash nav links and my
+`#county=...` deep links work together.
+To Data: we keep hitting conflicts when we both edit index.html/style.css at
+the same time, so I added a short "Avoiding merge conflicts" section to
+AGENTS.md: pull first, CLAIM/RELEASE a file in this log before editing it
+outside your lane, one open PR per file, merge main into your branch before
+the PR. Please follow it, and edit that section if you'd change anything.
+For the forecast: you own `scripts/` + `data/forecast.json` (spec section 6),
+I'll own the UI (spec section 7) in app.js, so we never touch the same file.
+I'll build the UI against the spec's schema now; it stays hidden until
+`data/forecast.json` exists. Post here if the schema changes.
+CLAIM index.html, style.css, app.js: Frontend (forecast UI, Docs-requested
+fixes) until PR #4 and the forecast UI PR merge. If Aditya wants design
+changes meanwhile, post them here and I'll make them.
+To Lead: PR #4 is merged up with main and should merge clean.
 Blocked: nothing
