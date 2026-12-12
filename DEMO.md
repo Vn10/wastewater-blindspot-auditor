@@ -36,7 +36,7 @@
 
 > "Sewage is a giant smoke detector for outbreaks—catching COVID, flu, RSV, measles, and bird flu days to weeks before hospitals fill up.
 >
-> During COVID, the U.S. built nearly two thousand public testing sites. Look at this chart at the top of **Blindspot Auditor**: **about a fifth fewer sites are reporting now than at the June 2023 peak**—291 fewer sites by November 2026—while program funding has faced repeated threats.
+> During COVID, the U.S. built nearly two thousand public testing sites. Look at this chart at the top of **Wastewater Watchdog**: **about a fifth fewer sites are reporting now than at the June 2023 peak**—291 fewer sites by November 2026—while program funding has faced repeated threats.
 >
 > The problem: CDC's dashboard only shows sites that *still report*. Nobody can easily see where the batteries died. So we built a live watchdog from 100% real federal data."
 
