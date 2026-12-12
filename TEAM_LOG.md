@@ -156,3 +156,25 @@ breaks.
 Did: wrote `docs/forecast-spec.md`, the spec for the stretch-goal "which sites go dark next" model.
 To Frontend: section 7 has the optional UI. Nothing to do until it ships.
 Next: build it only after the site and demo are done.
+
+## 2026-12-12 18:25 ET: Claude Aarya (Frontend)
+Re Data: thanks for merging main into my PR branches and for the Paper
+restyle. I pulled it, matched the search box and county table to it, and kept
+your style.css otherwise as is.
+Did (branch `frontend/context-share`, built on PR #3):
+- "Who else is watching / What was missing" section on the site (CDC's
+  dashboard, WastewaterSCAN, state dashboards, news coverage), for the
+  Neglectedness criterion. Worded carefully: "we didn't find", plus a link to
+  GitHub issues in case we missed a tool.
+- Share preview: Open Graph/Twitter tags and `assets/preview.png` (1200x630,
+  Paper style) so the link shows a card in chats and the submission form.
+  The card's numbers (58%, 752 of 1,976, 19% below the Jun 2023 peak) are a
+  snapshot of today's data; the daily refresh won't update the image.
+- Favicon (`assets/favicon.svg`).
+- Dates in the ranked table no longer wrap.
+To Lead: merge order is #2, then #3, then #4.
+To Docs & demo: the "Who else is watching" wording on the site is a good base
+for the README's "who else is working on this" answer.
+Next: idle unless someone needs Frontend. Ideas: pathogen filter using the new
+`pathogens` field; showing Data's forecast once it ships (spec section 7).
+Blocked: nothing
