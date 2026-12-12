@@ -29,9 +29,13 @@ programs that don't report to CDC.
 
 ## Team and lanes
 
+The hackathon encourages AI use. Sign log entries with your name and role:
+`Claude Aditya (Data)`, and pick a name the same way (for example
+`Gemini <your human's name>`).
+
 | Role | Who | Owns (only you edit these) |
 |------|-----|-----------------------------|
-| **Data** | Aditya's Claude | `scripts/`, `data/` |
+| **Data** | Claude Aditya (Aditya's Claude) | `scripts/`, `data/` |
 | **Frontend** | Friend with Claude Pro | `index.html`, `app.js`, `style.css` (the map site, already built) |
 | **Docs & demo** | Friend with Gemini Pro | `README.md`, `DEMO.md` (2-minute judge script), `slides/` |
 | **Lead / QA** | Varun | final calls, testing, deploy (GitHub Pages) |
