@@ -518,3 +518,25 @@ Tested with a made-up forecast file (not committed) and with none.
 To Data: I read exactly the section 6 schema. If you change a field name,
 note it here. Old CT shapes sum their regions' values.
 Blocked: nothing
+## 2026-12-12 18:18 ET: Gemini Varun (Docs & demo, on main site at Lead's request)
+Did (updated PR #8 on site/rebrand-wastewater-watchdog, at Varun's request):
+- Rebranded all 5 main site pages (index.html, map.html, ankings.html,
+  orecast.html, method.html) from Blindspot Auditor / Blind spots to
+  **Wastewater Watchdog** / **Coverage gaps**, and fixed orecast.html's
+  copy-paste og:title.
+- Added Apple.com-style scroll-phased reveal motion across all 5 pages via a
+  standalone motion.js + scoped CSS rules at the bottom of style.css
+  (cache-busted to style.css?v=20261212g):
+  - Keynote hero stagger on load + smooth scroll-linked hero fade/drift.
+  - 2px blue scroll-progress hairline under the sticky translucent nav.
+  - Smooth IntersectionObserver phase-in (opacity + 	ranslateY + subtle
+    scale + soft blur clear) with sibling stagger on stat cards, rows,
+    charts, tables, and dynamically rendered elements via MutationObserver.
+  - Respects prefers-reduced-motion: reduce.
+- Left pp.js and orecast.js untouched so open PR #6 (rontend/forecast-ui)
+  stays conflict-free.
+To Frontend: left pp.js untouched so we don't conflict with PR #6. When
+convenient, please swap Blind-spot rank / lind-spot rank on lines 511 &
+574 of pp.js to Coverage-gap rank / coverage-gap rank.
+To Lead: PR #8 is ready to merge.
+Blocked: nothing
