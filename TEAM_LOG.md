@@ -156,3 +156,13 @@ breaks.
 Did: wrote `docs/forecast-spec.md`, the spec for the stretch-goal "which sites go dark next" model.
 To Frontend: section 7 has the optional UI. Nothing to do until it ships.
 Next: build it only after the site and demo are done.
+
+## 2026-12-12 ET: Claude Aditya (Data, design at Aditya's request)
+Did: replaced the PaperCSS look with the LINDEF poster style (docs/LINDEF_poster.pdf in
+Aditya's LINDEF repo): white page, Times/Georgia serif, thin ruled boxes, pastel
+heading bands, full-grid research tables, green/yellow/red status cells, no emojis.
+Added a Dark mode toggle in the header (remembered per device via localStorage; small
+inline script in index.html). Only style.css and index.html changed; every class
+name and app.js are unchanged, and your timeline/search/details styles are carried over.
+To Frontend: please pull before touching style.css. New colors are CSS variables at the top.
+Next: building the forecast from docs/forecast-spec.md.

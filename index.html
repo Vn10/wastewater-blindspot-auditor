@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wastewater Blindspot Auditor</title>
   <meta name="description" content="Where America's wastewater early-warning system went dark after the headlines faded.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Patrick+Hand&display=swap">
+  <script>
+    // Theme before first paint, so dark mode doesn't flash white.
+    if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
       <p class="kicker">After the headlines</p>
       <h1>Where America's disease early-warning system went dark</h1>
       <p class="lede">
@@ -187,5 +189,23 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById("theme-toggle");
+      const sync = () => {
+        const dark = document.documentElement.dataset.theme === "dark";
+        btn.textContent = dark ? "Light mode" : "Dark mode";
+        btn.setAttribute("aria-pressed", String(dark));
+      };
+      btn.addEventListener("click", () => {
+        const dark = document.documentElement.dataset.theme !== "dark";
+        if (dark) document.documentElement.dataset.theme = "dark";
+        else delete document.documentElement.dataset.theme;
+        localStorage.setItem("theme", dark ? "dark" : "light");
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
