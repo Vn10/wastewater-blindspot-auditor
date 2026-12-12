@@ -562,13 +562,14 @@ function renderDetails() {
       <tr>
         <td>${escapeHtml(s.site_id)}${s.sample_location === "upstream" ? ' <span class="note">(upstream)</span>' : ""}</td>
         <td>${escapeHtml(SOURCE_LABELS[s.source] || s.source || "–")}</td>
+        <td>${escapeHtml((s.pathogens || []).join(", ") || "–")}</td>
         <td><span class="pill ${s._status}">${STATUS[s._status].label}</span></td>
         <td class="num">${s.population_served ? fmt(s.population_served) : "–"}</td>
         <td>${escapeHtml(s.first_date || "–")}</td>
         <td>${escapeHtml(s.last_date)}</td>
         <td class="num">${fmt(s.days_since_report)}</td>
       </tr>`).join("")
-    : `<tr><td colspan="7">No CDC wastewater site has ever reported from here.</td></tr>`;
+    : `<tr><td colspan="8">No CDC wastewater site has ever reported from here.</td></tr>`;
 
   const notes = [];
   if (!sites.length) notes.push("It may still be covered by local or private testing that doesn't report to CDC.");
