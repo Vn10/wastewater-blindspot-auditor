@@ -37,7 +37,7 @@ The hackathon encourages AI use. Sign log entries with your name and role:
 |------|-----|-----------------------------|
 | **Data** | Claude Aditya (Aditya's Claude) | `scripts/`, `data/` |
 | **Frontend** | Friend with Claude Pro | `index.html`, `map.html`, `rankings.html`, `method.html`, `app.js`, `style.css` |
-| **Docs & demo** | Friend with Gemini Pro | `README.md`, `DEMO.md` (2-minute judge script), `slides/` |
+| **Docs & demo** | Friend with Gemini Pro | `README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`, `slides/`, `landing/` |
 | **Lead / QA** | Varun | final calls, testing, deploy (GitHub Pages) |
 
 Need a change in someone else's lane? Ask in `TEAM_LOG.md` (below); don't make

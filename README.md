@@ -1,53 +1,50 @@
-# Blindspot Auditor — America's Wastewater Early-Warning Network, Audited
+# Wastewater Watchdog — U.S. Wastewater Surveillance Coverage Auditor
 
-**Where America's disease early-warning system holds, where it lapsed, and where it never existed.**
+**A live audit of America's public wastewater early-warning network: where coverage holds, where sites went dark, and which communities are left unwatched.**
 
-[![Live Site](https://img.shields.io/badge/Live_Site-GitHub_Pages-1f6ff2)](https://vn10.github.io/wastewater-blindspot-auditor/)
-[![CDC Data](https://img.shields.io/badge/CDC_NWSS_Data-Through_2026--12--08-4f8a5b)](https://data.cdc.gov/d/j9g8-acpt)
+[![Live Site](https://img.shields.io/badge/Live_Site-GitHub_Pages-0071e3)](https://vn10.github.io/wastewater-blindspot-auditor/)
+[![CDC Data](https://img.shields.io/badge/CDC_NWSS_Data-Through_2026--12--08-248a3d)](https://data.cdc.gov/d/j9g8-acpt)
 [![Pathogens](https://img.shields.io/badge/Datasets_Merged-6_Pathogens-ff7a1a)](#public-data-sources)
-[![Zero Dependencies](https://img.shields.io/badge/Pipeline-Python_3.8%2B_Stdlib-2b2208)](#2-refresh-the-data-pipeline)
+[![Zero Dependencies](https://img.shields.io/badge/Pipeline-Python_3.8%2B_Stdlib-1d1d1f)](#2-refresh-the-data-pipeline)
 
 **Explore the live app:**
+[Landing page](https://vn10.github.io/wastewater-blindspot-auditor/landing/) ·
 [Overview](https://vn10.github.io/wastewater-blindspot-auditor/) ·
 [Interactive Map](https://vn10.github.io/wastewater-blindspot-auditor/map.html) ·
-[Houston (#1 Blind Spot)](https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201) ·
-[Ranked Blind Spots & CSV](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html) ·
-[Method & Caveats](https://vn10.github.io/wastewater-blindspot-auditor/method.html) ·
-[Forecast](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html) ·
-[Slide Deck](https://vn10.github.io/wastewater-blindspot-auditor/slides/)
+[Houston (#1 Gap)](https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201) ·
+[Coverage Gaps & CSV](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html) ·
+[Two-Week Forecast](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html) ·
+[Method](https://vn10.github.io/wastewater-blindspot-auditor/method.html) ·
+[Slides](https://vn10.github.io/wastewater-blindspot-auditor/slides/)
 
-Built in 24 hours for the **Blind Spot Hackathon** (Dec 12–13, 2026) by **Varun Nadiveedi**, **Aarya Venkat**, and **Aditya Adhikari**.
-
----
-
-## Contents
-
-- [Why this exists](#why-this-exists)
-- [Key findings (through 2026-12-08)](#key-findings-cdc-data-through-2026-12-08)
-- [Top 5 blind spots](#top-5-ranked-blind-spots)
-- [Site pages & features](#site-pages--features)
-- [Quick start (local & pipeline)](#quick-start)
-- [Methodology & public data sources](#methodology--data-sources)
-- [What this tool can't see](#what-this-tool-cant-see-limitations)
-- [Roadmap](#roadmap)
-- [Repository structure](#repository-structure)
-- [Team & AI-use disclosure](#team--ai-use-disclosure)
+Built by **Varun Nadiveedi**, **Aarya Venkat**, and **Aditya Adhikari**.
 
 ---
 
-## Why this exists
+## Importance — Why wastewater surveillance matters
 
-Wastewater surveillance detects outbreaks—COVID-19, influenza A, RSV, measles, H5 bird flu, mpox—**days to weeks before people show up at clinics or emergency rooms**, even when people stop testing at home. During COVID, the U.S. built nearly 2,000 public sewage-testing sites across the country.
+Sewage is a giant smoke detector for outbreaks. When a virus—COVID-19, influenza A, RSV, measles, H5 bird flu, or mpox—begins spreading in a community, it shows up in wastewater **days to weeks before people feel sick enough to visit a clinic or ER**. Instead of testing 100,000 individuals one by one, a single water sample from a city's treatment plant tells you whether an outbreak is growing across the whole metro, even when people stop testing at home.
 
-When the headlines moved on, **about a fifth fewer sites remained reporting than at the June 2023 peak** (`291` fewer sites by November 2026, down `19%`). Meanwhile, program funding has been repeatedly at risk—including a proposed cut from $125M to $25M (AP) and a September 30, 2026 supplemental-funding cliff (The Sick Times; ASM/NEHA letter).
+If the next major outbreak arrives through an unmonitored international airport or takes hold in a county whose testing site went quiet months ago, public health officials won't notice until hospitals are already filling up.
 
-**The blind spot:** CDC's public National Wastewater Surveillance System (NWSS) dashboard shows readings from sites that *still report*. It does not show you which sites went silent, which major metros dropped off, or which international airport hubs sit in counties with zero public wastewater coverage.
+## Neglectedness — Nobody can easily see where the batteries died
 
-**Blindspot Auditor** audits the reporting network itself—using **100% real public federal data** (never synthetic numbers)—and refreshes automatically every morning via GitHub Actions.
+During COVID, the U.S. built nearly 2,000 public sewage-testing sites. Once the headlines faded, **about a fifth fewer sites remained reporting than at the June 2023 peak** (`291` fewer sites by November 2026, down `19%`). Meanwhile, program funding has faced repeated threats, including a proposed cut from $125M to $25M (AP) and a September 30, 2026 supplemental-funding cliff (The Sick Times; ASM/NEHA letter).
+
+**What was missing:** CDC's official National Wastewater Surveillance System (NWSS) dashboard only displays viral levels from sites that are *actively reporting*. If a site quietly goes offline—or if a major county with an international airport has zero public monitoring—the map simply skips over it. Today, finding out where surveillance dropped off forces journalists and researchers to manually email dozens of state health departments.
+
+## Tractability — Making every gap visible and actionable
+
+**Wastewater Watchdog** reads 100% real, public federal records directly—zero synthetic numbers—and turns them into a live, permanent watchdog:
+
+- **Checks every site's heartbeat** across all 6 public CDC per-site pathogen datasets: **Active** (≤30d), **Stale** (30–60d), **Gone dark** (>60d), or **No CDC site**.
+- **Helps tight budgets go further:** Ranks every county by uncovered population, doubled for counties with major passenger airports (51 FAA hubs), showing officials the exact counties where one new site protects the most people per dollar.
+- **Creates instant public accountability:** Anyone—a reporter, student, or local health officer—can search any county, copy a shareable deep link (`map.html#county=48201`), or click **Download CSV** for their state or nationwide.
+- **Runs automatically at $0/month:** A daily GitHub Actions workflow (`refresh-data.yml`) re-runs the pipeline every morning so the map catches the next site the moment it goes quiet.
 
 ---
 
-## Key findings (CDC data through `2026-12-08`)
+## Verified findings (CDC data through `2026-12-08`)
 
 Merging all **6 public per-site CDC NWSS datasets** (COVID-19, Influenza A, RSV, Measles, H5 bird flu, Mpox):
 
@@ -60,7 +57,7 @@ Merging all **6 public per-site CDC NWSS datasets** (COVID-19, Influenza A, RSV,
 | **Counties with never a CDC site** | **2,028 of 3,144** (plus **293** counties that have gone completely dark) |
 | **Large counties (500k+ people) with no active site** | **18 of 150** |
 | **Major airport hubs in counties with no active site** | **7 of 51:** `BNA`, `CVG`, `FLL`, `MSY`, `OGG`, `RSW`, `TPA` |
-| **#1 ranked blind spot** | **[Harris County, TX](https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201)** (Houston — `IAH`, `HOU`): **66 of 71** sites gone dark (`50` stopped in May 2026, `13` in Aug 2026), leaving **3.95M people** uncovered |
+| **#1 ranked coverage gap** | **[Harris County, TX](https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201)** (Houston — `IAH`, `HOU`): **66 of 71** sites gone dark (`50` stopped in May 2026, `13` in Aug 2026), leaving **3.95M people** uncovered |
 
 ### Who stopped reporting
 
@@ -73,9 +70,9 @@ Merging all **6 public per-site CDC NWSS datasets** (COVID-19, Influenza A, RSV,
 
 > In CDC's COVID-19 dataset (`j9g8-acpt`), CDC's **Verily** contractor network fell from **126 to 60 active sites in October 2026**, and CDC's **Biobot** contract is **100% dark** (`92` of `92`).
 
-### Top 5 ranked blind spots
+### Top 5 ranked coverage gaps
 
-Ranked by `uncovered population × 2` for counties with a major passenger airport hub (click any county to inspect its sites on the live map):
+Ranked by `uncovered_population × 2` for counties with a major passenger airport hub:
 
 | # | County (live map link) | Status | Sites (A / S / D) | Uncovered people | Last report | Airports |
 | ---: | --- | --- | ---: | ---: | --- | --- |
@@ -89,22 +86,19 @@ Ranked by `uncovered population × 2` for counties with a major passenger airpor
 
 ## Site pages & features
 
-Blindspot Auditor is a **zero-build static 5-page web app** (responsive on desktop and phone, with a persistent **Dark mode** toggle):
-
-1. **[Overview (`index.html`)](https://vn10.github.io/wastewater-blindspot-auditor/):** Plain-language headline stat tiles ("In figures.") and the **"After the headlines."** monthly reporting timeline (2020–Nov 2026).
-2. **[Map (`map.html`)](https://vn10.github.io/wastewater-blindspot-auditor/map.html):** Interactive D3 + `us-atlas` county map with all 51 major passenger airport hubs marked (red ring = zero active monitoring), autocomplete **Find a county** search, live **Stale after** (default 30d) and **Gone dark after** (default 60d) thresholds, state/status/airport filters, per-county **Details panel** (every site's program, status, pathogens, population served, first/last report, days silent), and shareable deep links (`map.html#county=48201`, with automatic redirect from legacy `/#county=48201` links) + **Copy link** button. Cleanly handles post-2022 Connecticut planning regions and Alaska Chugach/Copper River crosswalks (zero grey counties).
-3. **[Blind spots (`rankings.html`)](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html):** Ranked blind-spot table with filters, **Who stopped reporting** (by program), **When they went dark** (by last-report year), and a one-click **Download CSV** button exporting the exact filtered view nationwide or per state.
-4. **[Method (`method.html`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html):** Step-by-step audit method, explicit **"What this can't see."** caveats, clickable federal data citations, and our **[How we built it (`#built`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html#built)** AI-use disclosure.
-5. **[Forecast (`forecast.html`)](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html):** "Where it's spreading." A random-forest forecast of each county's wastewater virus level **two weeks ahead** for COVID-19, influenza A and RSV, including **estimates for counties with no testing** (from counties within 250 km). Shows predicted level or rising/falling on a map, the biggest expected rises, untested counties likely to be high, and the model's out-of-sample scores with bootstrap 95% confidence intervals. See [Forecast model](#forecast-model).
-6. **Permanent Daily Watchdog (`.github/workflows/refresh-data.yml`):** Runs every day at `11:17 UTC` (and on manual workflow dispatch) to pull fresh CDC data and commit updated `data/audit_data.json` + `data/blind_spots.csv` (and the forecast, `data/spread.json`) automatically at $0/month.
+1. **[Landing page (`landing/`)](https://vn10.github.io/wastewater-blindspot-auditor/landing/):** Single-page product overview pulling live figures directly from `data/audit_data.json`.
+2. **[Overview (`index.html`)](https://vn10.github.io/wastewater-blindspot-auditor/):** Headline stat tiles and the **"After the headlines."** monthly reporting timeline (2020–Nov 2026).
+3. **[Map (`map.html`)](https://vn10.github.io/wastewater-blindspot-auditor/map.html):** Interactive D3 + `us-atlas` county map with 51 major airport hubs, autocomplete county search, live 30/60-day threshold controls, state/status/airport filters, per-county site details panel (program, status, pathogens, population served, last report, days silent), and shareable deep links (`map.html#county=48201`). Handles post-2022 Connecticut planning regions and Alaska Chugach/Copper River crosswalks (zero grey counties).
+4. **[Coverage gaps (`rankings.html`)](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html):** Ranked county table, **Who stopped reporting** and **When they went dark** breakdowns, and one-click **Download CSV** for the active filter.
+5. **[Two-Week Forecast (`forecast.html`)](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html):** Random-forest forecast of each county's CDC wastewater viral activity level (WVAL, dataset `atcp-73re`) two weeks ahead for COVID-19, flu A, and RSV; untested counties are estimated from neighbors within 250 km. Validated on held-out weeks after `2025-07-01` (1,000× county-cluster bootstrap CIs): **6% lower error** than "same as now" on tested counties (95% CI 5.2–6.7%, direction right **76%** of the time); for untested counties only **1.8%** better than the neighbor average (CI −0.1 to 3.6%), so **not clearly better** — and the page states that openly.
+6. **[Method (`method.html`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html):** Step-by-step audit method, explicit limitations, data citations, and AI-use disclosure (`#built`).
+7. **Daily Watchdog (`.github/workflows/refresh-data.yml`):** Automated daily cron at `11:17 UTC` refreshing `data/audit_data.json`, `data/blind_spots.csv`, and `data/spread.json`.
 
 ---
 
 ## Quick start
 
 ### 1. Run the site locally
-
-Because browsers block `fetch()` over `file://`, serve the repo root over HTTP:
 
 ```bash
 # macOS / Linux
@@ -114,116 +108,48 @@ python3 -m http.server 8000
 python -m http.server 8000
 ```
 
-Then open:
-- Main app: `http://localhost:8000/`
-- Slide deck: `http://localhost:8000/slides/` *(Arrow keys / Space to navigate, `N` for speaker notes, `T` for 2:00 rehearsal timer, `D` for dark mode, `Ctrl+P` to export PDF)*
+Open `http://localhost:8000/` (or `/landing/`, `/map.html`, `/rankings.html`, `/forecast.html`, `/slides/`).
 
 ### 2. Refresh the data pipeline
 
-Requires **Python 3.8+** only (standard library — no `pip install`, no API keys; takes ~1 minute):
+Requires **Python 3.8+** standard library only (no `pip install`, no API keys; ~1 minute):
 
 ```bash
 python3 scripts/fetch_cdc_data.py
-```
-
-Optional flags:
-
-```bash
-# Custom heartbeat cutoffs
 python3 scripts/fetch_cdc_data.py --stale-days 21 --dark-days 90
-
-# Audit a single CDC dataset (e.g. Influenza A only; default merges all 6)
-python3 scripts/fetch_cdc_data.py --dataset ymmh-divb
+python3 scripts/fetch_cdc_data.py --dataset ymmh-divb   # Influenza A only (default merges all 6)
 ```
-
-Outputs:
-- `data/audit_data.json` — summary stats, per-county coverage & scores, and per-site metadata powering all 4 web pages
-- `data/blind_spots.csv` — nationwide ranked blind-spot CSV export
 
 ### 3. Run pipeline self-checks
 
 ```bash
 cd scripts && python3 test_build_sites.py
-```
-
-### 4. Run the forecast (optional)
-
-Needs `numpy` and `scikit-learn`; takes about 2 minutes on a laptop. Run the pipeline first.
-
-```bash
-pip install -r scripts/requirements-forecast.txt
-python3 scripts/forecast_spread.py            # writes data/spread.json
-cd scripts && python3 test_forecast_spread.py # self-check
+cd scripts && python3 test_forecast_spread.py   # requires numpy
 ```
 
 ---
 
-## Methodology & data sources
+## Methodology & public data sources
 
-### Heartbeat definitions
-
-Days since last report are measured from the **newest sample date anywhere in the CDC dataset** (not wall-clock "today") so routine CDC publication lag never makes healthy sites look late.
-
-- **Active:** Reported for *any* of the 6 public CDC pathogens within **30 days** of the reference date.
-- **Stale:** Last report **30–60 days** before the reference date.
-- **Gone dark:** No report for **more than 60 days**.
-- **No site in CDC data:** County has never appeared in CDC's public NWSS site-level data.
-
-### Risk score
-
-```text
-risk_score = uncovered_population × (2 if county has a major airport hub else 1)
-```
-
-### Forecast model
-
-`scripts/forecast_spread.py` predicts each county's CDC **Wastewater Viral Activity Level** (WVAL, dataset [`atcp-73re`](https://data.cdc.gov/d/atcp-73re), weekly since 2022 at ~1,800 sites) **two weeks ahead** for COVID-19, influenza A and RSV, with two random forests:
-
-- **Counties with testing:** the county's own last four weeks, plus the population-weighted levels and trends of counties within 250 km, its state and the nation, and the season.
-- **Counties without testing:** the same, minus anything from the county itself.
-
-**Validation, on weeks it never trained on** (trained on target weeks before 2025-07-01, tested 2025-07-01 to 2026-12-05). 95% confidence intervals come from a **cluster bootstrap**: resample whole counties 1,000 times and recompute each score.
-
-| Model | Compared with | Result | 95% CI | Clearly better? |
-|---|---|---|---|---|
-| Counties with testing | "same level as this week" | error 6.0% smaller | 5.2% to 6.7% | Yes, a small but real margin |
-| Counties with testing | (direction of change) | rising/falling right 75.9% | 75.6% to 76.3% | |
-| Counties without testing (held-out counties, own data hidden) | average of counties within 250 km | error 1.8% smaller | −0.1% to 3.6% | **No:** about as good as the neighbor average |
-
-We report the second result as it is: for untested counties, the model's estimate is no clearly better than averaging the neighbors. Ranges shown on the site are 90% intervals from test-period errors (split-conformal). The forecast is of wastewater virus levels, not cases or hospital use.
-
-### Public data sources
-
+- **Reference clock:** Days silent are measured from the **newest sample date anywhere in the CDC dataset** (`2026-12-08`), not wall-clock "today", so normal CDC reporting lag never flags healthy sites as stale.
+- **Risk score:** `uncovered_population × (2 if county has a major airport hub else 1)`
 - **CDC NWSS (6 per-site public datasets on `data.cdc.gov`):**
-  - [COVID-19 (`j9g8-acpt`)](https://data.cdc.gov/d/j9g8-acpt)
-  - [Influenza A (`ymmh-divb`)](https://data.cdc.gov/d/ymmh-divb)
-  - [RSV (`45cq-cw4i`)](https://data.cdc.gov/d/45cq-cw4i)
-  - [Measles (`akvg-8vrb`)](https://data.cdc.gov/d/akvg-8vrb)
-  - [H5 bird flu (`mtpu-urpp`)](https://data.cdc.gov/d/mtpu-urpp)
-  - [Mpox (`xpxn-rzgz`)](https://data.cdc.gov/d/xpxn-rzgz)
-- **Population:** U.S. Census Bureau County Population Estimates (`co-est` 2025 alldata CSV, no API key required).
-- **Airports:** `data/major_airports.json` — 51 FAA large hubs and selected major medium international gateways checked against FAA CY2025 enplanement data.
+  - [COVID-19 (`j9g8-acpt`)](https://data.cdc.gov/d/j9g8-acpt) · [Influenza A (`ymmh-divb`)](https://data.cdc.gov/d/ymmh-divb) · [RSV (`45cq-cw4i`)](https://data.cdc.gov/d/45cq-cw4i) · [Measles (`akvg-8vrb`)](https://data.cdc.gov/d/akvg-8vrb) · [H5 bird flu (`mtpu-urpp`)](https://data.cdc.gov/d/mtpu-urpp) · [Mpox (`xpxn-rzgz`)](https://data.cdc.gov/d/xpxn-rzgz)
+  - Plus [CDC WVAL (`atcp-73re`)](https://data.cdc.gov/d/atcp-73re) for the two-week forecast.
+- **Population:** U.S. Census Bureau 2025 county population estimates (`co-est` alldata CSV, no API key).
+- **Airports:** `data/major_airports.json` — 51 FAA large hubs and selected busy medium international gateways checked against FAA CY2025 enplanement data.
 
 ---
 
-## What this tool can't see (Limitations)
+## Honesty & limitations — What this tool can't see
 
-An audit tool should be explicit about its own blind spots:
-
-1. **Public CDC data only:** States, municipalities, universities, or private programs that test wastewater without reporting to CDC's public NWSS datasets are invisible here.
-2. **Pathogen coverage:** A site counts as reporting if it sent a sample for *any* of the 6 public per-site CDC datasets (COVID-19, Influenza A, RSV, Measles, H5 bird flu, Mpox). **Polio and norovirus have no public site-level CDC data.**
-3. **Population served is an estimate:** Each site uses its largest reported population served (avoiding artifacts where CDC re-reports a major plant at a tiny fraction of its true size). Overlapping sewersheds can double-count people (counties are capped at 100% coverage), and multi-county sewersheds are split proportionally by county population.
-4. **Airport matching is county-level:** Airports are mapped to the county (or counties) they sit in rather than the exact wastewater treatment plant serving the terminal.
-5. **Boundary & territory caveats:** Connecticut sites are crosswalked from pre-2022 counties to 2022 planning regions (approximated); U.S. territories without Census county estimates (e.g., Guam, U.S. Virgin Islands) are excluded.
-6. **Network audit, not lab testing:** This tool audits public reporting continuity—it does not measure pathogen levels directly.
-
----
-
-## Roadmap
-
-- **Shipped instead:** the two-week spread forecast above, which answers "where is it spreading, including where nobody is testing?"
-- **90-day "which active sites go dark next" model (`docs/forecast-spec.md`):** Specced, not built. It would flag active sites likely to go silent, with the same time-split validation and a rule that ML ships only if it beats simple baselines.
-- **Better untested-county estimates:** add travel links (airports, commuting) to the neighbors-only model, which doesn't yet beat a simple neighbor average.
+1. **Public CDC data only:** States, cities, universities, or private labs that test wastewater without reporting to CDC's public NWSS datasets are invisible here.
+2. **Pathogen coverage:** Covers all 6 public per-site CDC datasets (COVID-19, Influenza A, RSV, Measles, H5 bird flu, Mpox). **Polio and norovirus have no public site-level CDC data.**
+3. **Population served is an estimate:** Uses each site's largest reported population served (preventing drops where CDC re-reports a plant at a fraction of its size). Overlapping sewersheds can double-count people (counties are capped at 100% coverage), and multi-county sewersheds are split by county population.
+4. **Airport matching is county-level:** Airports are mapped to their county rather than the specific treatment plant serving the terminal.
+5. **Boundary & territory caveats:** Connecticut sites are crosswalked from legacy counties to 2022 planning regions; territories without Census county estimates (e.g., Guam, U.S. Virgin Islands) are excluded.
+6. **Network audit, not lab testing:** This tool audits public reporting continuity—it does not test water samples itself.
+7. **Forecast honesty:** Our two-week WVAL forecast beats the naive baseline by a small but real margin on tested counties (6% lower error) and is *not* clearly better than a neighbor average on untested counties—and `forecast.html` says so upfront.
 
 ---
 
@@ -233,32 +159,29 @@ An audit tool should be explicit about its own blind spots:
 .
 ├── index.html                        # Overview page (hero, headline figures, timeline)
 ├── map.html                          # Interactive county map, search, filters, site details
-├── rankings.html                     # Ranked blind spots, program/year breakdowns, CSV export
+├── rankings.html                     # Ranked coverage gaps, program/year breakdowns, CSV export
+├── forecast.html / forecast.js       # Two-week county WVAL forecast page
 ├── method.html                       # Methodology, caveats, citations, AI-use disclosure (#built)
-├── forecast.html / forecast.js       # Two-week county virus forecast page
-├── app.js                            # Shared page logic, live threshold recomputation, dark mode
-├── style.css                         # Kickoff-deck visual language + dark mode tokens
+├── app.js / style.css                # Shared page logic, live cutoffs, dark mode
+├── landing/index.html                # Single-page product landing page (self-contained, live data)
+├── slides/                           # 7-slide HTML presentation (with 1:50 timer) + Markdown mirror
 ├── scripts/
 │   ├── fetch_cdc_data.py             # Zero-dependency Python CDC + Census + airport pipeline
-│   ├── test_build_sites.py           # Pipeline unit & repeatability self-checks
-│   ├── forecast_spread.py            # Random-forest two-week spread forecast + bootstrap validation
-│   ├── test_forecast_spread.py       # Forecast feature/target self-check
-│   └── requirements-forecast.txt     # numpy + scikit-learn (forecast only)
+│   ├── forecast_spread.py            # Random-forest WVAL forecast
+│   ├── test_build_sites.py           # Audit pipeline self-checks
+│   └── test_forecast_spread.py       # Forecast validation self-checks
 ├── data/
-│   ├── audit_data.json               # Generated county + site dataset for the web app
-│   ├── blind_spots.csv               # Generated nationwide ranked blind-spot export
-│   ├── major_airports.json           # 51 FAA large/medium hubs mapped to county FIPS
-│   └── spread.json                   # Generated two-week forecast + validation scores
-├── docs/
-│   └── forecast-spec.md              # Spec for the (unbuilt) 90-day "which sites go dark next" model
-├── .github/workflows/
-│   └── refresh-data.yml              # Daily automated data refresh ("permanent watchdog")
-├── DEMO.md                           # Timed 2-minute judge script, bookmarks & Q&A cheat sheet
-├── slides/
-│   ├── index.html                    # Interactive 7-slide deck (kickoff-deck style + timer)
-│   └── slides.md                     # Markdown mirror + speaker notes for Google Slides / Marp
+│   ├── audit_data.json               # Generated county + site dataset
+│   ├── blind_spots.csv               # Generated nationwide ranked CSV export
+│   ├── spread.json                   # Generated two-week county forecast
+│   └── major_airports.json           # 51 FAA large/medium hubs mapped to county FIPS
+├── docs/forecast-spec.md             # Stretch-goal spec: 90-day "which sites go dark next" model
+├── .github/workflows/refresh-data.yml# Daily automated data refresh ("permanent watchdog")
+├── DEMO.md                           # Hard 1:50 demo video script & Judge Q&A cheat sheet
+├── AI_USAGE.md                       # Transparent AI-use disclosure
+├── SUBMISSION.md                     # Ready-to-paste key-phrase connection & <2,000-char blurb
 ├── AGENTS.md                         # Team architecture, lane ownership & data contract
-└── TEAM_LOG.md                       # Async engineering log across human + AI teammates
+└── TEAM_LOG.md                       # Async engineering log
 ```
 
 ---
@@ -267,7 +190,7 @@ An audit tool should be explicit about its own blind spots:
 
 - **Varun Nadiveedi** — Lead, Product Pitch, QA & Deploy
 - **Aarya Venkat** — Frontend (`index.html`, `map.html`, `rankings.html`, `method.html`, `app.js`, `style.css`)
-- **Aditya Adhikari** — Data Pipeline, Audit & Design (`scripts/`, `data/`, `docs/forecast-spec.md`)
-- **Docs & Demo** — `README.md`, `DEMO.md`, `slides/`
+- **Aditya Adhikari** — Data Pipeline, Forecast & Audit (`scripts/`, `data/`, `forecast.html`, `docs/forecast-spec.md`)
+- **Docs & Demo** — `README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`, `slides/`, `landing/`
 
-**AI-use disclosure (also on [`method.html#built`](https://vn10.github.io/wastewater-blindspot-auditor/method.html#built)):** We used **Claude** (Anthropic) and **Gemini** (Google) as coding and writing assistants. They wrote much of the data pipeline and site under our direction, sanity-checked numbers against CDC's published figures, and drafted documentation and demo materials. Our team chose the problem, made the design and methodology decisions, and reviewed all outputs. The complete commit and collaboration history is public in this repository and `TEAM_LOG.md`.
+See [AI_USAGE.md](AI_USAGE.md) and [`method.html#built`](https://vn10.github.io/wastewater-blindspot-auditor/method.html#built) for our full AI-use disclosure.
