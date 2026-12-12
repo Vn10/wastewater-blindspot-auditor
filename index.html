@@ -28,6 +28,14 @@
   <main class="wrap">
     <section class="stats" id="stats" aria-label="Headline numbers"></section>
 
+    <section class="panel timeline">
+      <h2>After the headlines</h2>
+      <p class="note">Wastewater sites reporting to CDC, by month. Each site is counted in every month between its
+        first and last report, so short pauses don't show.</p>
+      <svg id="timeline" viewBox="0 0 960 260" role="img" aria-label="Line chart of wastewater sites reporting each month since 2020"></svg>
+      <p class="note" id="timeline-note"></p>
+    </section>
+
     <section class="panel controls" aria-label="Filters">
       <label class="search">Find a county
         <input id="f-search" type="search" list="county-list" placeholder="e.g. Harris County, Texas" autocomplete="off">

@@ -179,10 +179,24 @@ tbody tr { cursor: pointer; }
 tbody tr:hover { background: #f6f1e4; }
 tbody tr.selected { background: #fbe9e6; }
 
+/* Timeline */
+#timeline { width: 100%; height: auto; display: block; margin-top: 6px; }
+#timeline .area { fill: #2a9d8f; opacity: .12; }
+#timeline .line { fill: none; stroke: var(--active); stroke-width: 2.5; }
+#timeline .axis text { font-size: 12px; fill: var(--muted); }
+#timeline .axis line, #timeline .axis path { stroke: #d9d4c9; }
+#timeline .grid line { stroke: #eee9df; }
+#timeline .grid path { display: none; }
+#timeline .marker { fill: #fff; stroke-width: 2.5; }
+#timeline .ann { font-size: 13px; font-weight: 700; fill: var(--ink); }
+#timeline .ann-sub { font-size: 12px; fill: var(--muted); }
+
 /* Search + details */
 .controls label.search { min-width: 240px; flex: 1 1 240px; }
-input[type="search"] { font: inherit; font-size: 16px; padding: 6px 12px; border: 2px solid var(--line); border-radius: var(--wobble); background: var(--panel); color: var(--ink); width: 100%; }
-#d-sites th, #d-sites td:nth-child(n+4) { white-space: nowrap; }
+input[type="search"] { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #c9c4b8; border-radius: 7px; width: 100%; }
+button.secondary { background: #fff; color: var(--ink); border-color: #c9c4b8; }
+button.secondary:hover { background: #f3f1ec; }
+.details { border-color: #d9b8bd; }
 .details-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
 .details-actions { display: flex; gap: 8px; }
 .details-actions button { white-space: nowrap; }

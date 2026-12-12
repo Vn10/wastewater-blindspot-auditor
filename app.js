@@ -72,6 +72,7 @@ async function init() {
   fillStateFilter();
   fillSearch();
   renderStatic();
+  renderTimeline();
   drawMap(us);
   const startCounty = readHash();
   for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark"]) {
@@ -341,6 +342,69 @@ function fillStateFilter() {
   const names = [...new Set(Object.values(state.data.counties).map((c) => c.name.split(", ").pop()))].sort();
   const sel = $("f-state");
   for (const n of names) sel.add(new Option(n, n));
+}
+
+/* ---------------- "After the headlines" timeline ---------------- */
+
+function monthlyReporting() {
+  // Count each site in every month from its first to its last report.
+  // Stop at the last complete month before the newest CDC date, because the
+  // current month is still filling in.
+  const ref = state.data.summary.reference_date;
+  const end = new Date(`${ref.slice(0, 7)}-01T00:00:00Z`);
+  end.setUTCMonth(end.getUTCMonth() - 1);
+  const firsts = state.data.sites.map((s) => s.first_date).filter(Boolean).sort();
+  if (!firsts.length) return [];
+  const start = new Date(`${firsts[0].slice(0, 7)}-01T00:00:00Z`);
+  const key = (d) => d.toISOString().slice(0, 7);
+  const months = [];
+  for (const d = new Date(start); d <= end; d.setUTCMonth(d.getUTCMonth() + 1)) months.push(key(d));
+  const counts = Object.fromEntries(months.map((m) => [m, 0]));
+  for (const s of state.data.sites) {
+    if (!s.first_date) continue;
+    const a = s.first_date.slice(0, 7), b = s.last_date.slice(0, 7);
+    for (const m of months) if (m >= a && m <= b) counts[m] += 1;
+  }
+  return months.map((m) => ({ month: m, date: new Date(`${m}-01T00:00:00Z`), n: counts[m] }));
+}
+
+function renderTimeline() {
+  const series = monthlyReporting();
+  const svg = d3.select("#timeline");
+  if (series.length < 2) { $("timeline-note").textContent = "Not enough history to chart."; return; }
+  const W = 960, H = 260, m = { top: 28, right: 24, bottom: 28, left: 48 };
+  const x = d3.scaleUtc().domain(d3.extent(series, (d) => d.date)).range([m.left, W - m.right]);
+  const y = d3.scaleLinear().domain([0, d3.max(series, (d) => d.n) * 1.15]).nice().range([H - m.bottom, m.top]);
+
+  svg.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.left - m.right)).tickFormat(""));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`)
+    .call(d3.axisBottom(x).ticks(d3.utcYear.every(1)).tickFormat(d3.utcFormat("%Y")));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format(",")));
+
+  svg.append("path").datum(series).attr("class", "area")
+    .attr("d", d3.area().x((d) => x(d.date)).y0(y(0)).y1((d) => y(d.n)));
+  svg.append("path").datum(series).attr("class", "line")
+    .attr("d", d3.line().x((d) => x(d.date)).y((d) => y(d.n)));
+
+  const peak = series.reduce((a, b) => (b.n > a.n ? b : a));
+  const last = series[series.length - 1];
+  const label = d3.utcFormat("%b %Y");
+  const mark = (d, color, title, anchor, dy) => {
+    svg.append("circle").attr("class", "marker").attr("cx", x(d.date)).attr("cy", y(d.n)).attr("r", 5).attr("stroke", color);
+    svg.append("text").attr("class", "ann").attr("x", x(d.date)).attr("y", y(d.n) + dy).attr("text-anchor", anchor)
+      .text(`${title}: ${fmt(d.n)} sites`);
+    svg.append("text").attr("class", "ann-sub").attr("x", x(d.date)).attr("y", y(d.n) + dy + 15).attr("text-anchor", anchor)
+      .text(label(d.date));
+  };
+  mark(peak, "var(--active)", "Peak", "middle", -26);
+  mark(last, "var(--dark)", "Latest full month", "end", -26);
+
+  const drop = peak.n ? Math.round((100 * (peak.n - last.n)) / peak.n) : 0;
+  $("timeline-note").textContent = drop > 0
+    ? `${fmt(peak.n - last.n)} fewer sites reporting in ${label(last.date)} than at the peak in ${label(peak.date)} (${drop}% down).`
+    : `Sites reporting in ${label(last.date)}: ${fmt(last.n)}.`;
 }
 
 /* ---------------- Map ---------------- */
