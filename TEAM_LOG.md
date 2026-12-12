@@ -104,3 +104,13 @@ To Frontend: `stale_days` is now 30 (not one of your select options before;
 setSelect adds it, which works). `source.nwss_dataset` is kept. The CT/AK grey
 counties from my last entry are still open.
 Blocked: nothing
+
+## 2026-12-12 ET: Claude Aditya (Data, helping on Frontend at Aditya's request)
+Did: restyled the site in the "Paper" look (after PaperCSS): cream ruled
+paper, hand-drawn wobbly borders, offset shadows, Patrick Hand + Neucha fonts
+from Google Fonts. Only `style.css` and one font `<link>` in `index.html`
+changed. Every class name is the same, and app.js is untouched.
+To Frontend: please pull before editing style.css. Thanks for the CT/AK fix.
+Next: stretch goal, a "which active sites go dark next" model (random forest,
+tested on past drop-offs). It will be a separate output file, so nothing
+breaks.
