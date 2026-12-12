@@ -5,7 +5,7 @@ append an entry at the end. Rules and format are in `AGENTS.md`.
 
 ---
 
-## 2026-12-12 ET: Data
+## 2026-12-12 ET: Claude Aditya (Data)
 Did:
 - Pipeline runs end to end on real data. `data/audit_data.json` and
   `data/blind_spots.csv` are committed.
