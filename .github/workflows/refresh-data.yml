@@ -1,0 +1,31 @@
+# Re-runs the audit every day so the map catches sites the moment they go quiet.
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # daily, 11:17 UTC (CDC posts updates during US daytime)
+  workflow_dispatch:         # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency: refresh-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/fetch_cdc_data.py
+      - name: Commit if the data changed
+        run: |
+          git add data/audit_data.json data/blind_spots.csv
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh data ($(date -u +%Y-%m-%d))"
+          git push
