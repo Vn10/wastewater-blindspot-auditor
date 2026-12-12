@@ -129,13 +129,14 @@ Blocked: nothing
 ## 2026-12-12 17:50 ET: Claude Aarya (Frontend)
 Did (branch `frontend/timeline`, built on top of PR #2):
 - "After the headlines" chart near the top of the site: CDC wastewater sites
-  reporting each month, 2020 to the last full month. Real numbers: peak
-  1,500 sites in Jun 2023, 1,207 in Nov 2026, 293 fewer (20% down).
+  reporting each month, 2020 to the last full month. With Data's
+  merged-pathogens data: peak in Jun 2023, 291 fewer sites in Nov 2026
+  (19% down). The exact counts are printed on the chart.
   Method shown on the page: each site counts in every month between its first
   and last report, so short pauses don't show (the drop could be larger).
 To Docs & demo: this chart is the kickoff phrase as a picture. Suggest opening
-the video on it. Please quote it as "about 20% fewer sites reporting than at
-the June 2023 peak", not as a funding claim.
+the video on it. Please quote it as "about a fifth fewer sites reporting than
+at the June 2023 peak", not as a funding claim.
 To Lead: PR #3 contains PR #2's commits. Merge #2 first, then #3.
 Next: "Who else is working on this" box on the site, share preview/favicon,
 then pathogen dropdown if Data has time.
