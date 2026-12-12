@@ -252,6 +252,37 @@
     .spark text { font-family: var(--font); font-size: 12px; fill: var(--muted); }
     .spark .lbl { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
 
+    /* ---------- Plain-English explainer strip ---------- */
+    .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .story-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(26px, 3vw, 36px);
+      display: flex; flex-direction: column; gap: 10px;
+      transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+    }
+    [data-theme="dark"] .story-card { background: #161617; }
+    .story-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .18); }
+    .story-num {
+      font: 700 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      color: var(--accent);
+      letter-spacing: .04em;
+    }
+    .story-card h3 {
+      margin: 0;
+      font-size: clamp(21px, 2vw, 26px);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .story-card p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
     /* ---------- Bento grid ---------- */
     .section-head { text-align: center; margin-bottom: clamp(48px, 6vw, 72px); }
     .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
@@ -395,6 +426,7 @@
 
     /* ---------- Responsive ---------- */
     @media (max-width: 980px) {
+      .story-grid { grid-template-columns: 1fr; }
       .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card, .card.w4, .card.w2 { grid-column: span 2; }
       .card.half { grid-column: span 1; }
@@ -465,10 +497,10 @@
         <div class="hero-head" id="hero-head">
           <p class="eyebrow reveal" style="--delay:0ms">Undercurrent</p>
           <h1 class="display reveal" style="--delay:85ms">See where America<br>stopped watching.</h1>
-          <p class="subhead reveal" style="--delay:170ms">A live audit of CDC's public wastewater network — which sites still report, which went dark, and who is left uncovered.</p>
+          <p class="subhead reveal" style="--delay:170ms">Sewage testing spots outbreaks days before hospitals fill up. Undercurrent audits CDC's public network—showing where testing works, where sites went dark, and who is left unwatched.</p>
           <div class="cta-row reveal" style="--delay:255ms">
             <a class="btn" href="map.html">Open the map</a>
-            <a class="link-arrow" href="rankings.html">See coverage gaps</a>
+            <a class="link-arrow" href="#why">How it works in 30 seconds</a>
           </div>
           <p class="fine asof reveal" style="--delay:320ms" id="asof">CDC data current to <span data-bind="reference_date">2026-12-08</span>. Refreshed daily.</p>
         </div>
@@ -497,6 +529,37 @@
         </figure>
       </div>
     </header>
+
+    <!-- 2b. Plain-English explainer for first-time visitors -->
+    <section class="section" id="why" aria-labelledby="why-h">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">New to wastewater testing?</p>
+          <h2 class="headline" id="why-h">Think of sewage as a<br>city-wide smoke detector.</h2>
+          <p class="subhead">One water sample from a treatment plant catches a spreading virus days to weeks before anyone goes to a doctor.</p>
+        </div>
+
+        <div class="story-grid">
+          <article class="story-card reveal" style="--delay:0ms">
+            <span class="story-num">01 · EARLY WARNING</span>
+            <h3>One sample checks an entire town.</h3>
+            <p>When people catch COVID-19, flu, RSV, measles, or bird flu, traces show up in wastewater long before clinics see a surge—even when nobody tests at home.</p>
+          </article>
+
+          <article class="story-card reveal" style="--delay:90ms">
+            <span class="story-num">02 · QUIET DROP-OFF</span>
+            <h3>After the headlines faded, sites went dark.</h3>
+            <p>During COVID, the U.S. built nearly 2,000 public testing sites. Since the June 2023 peak, about a fifth fewer sites are reporting—and <strong><span data-bind="pct_uncovered">58%</span> of Americans</strong> now lack active public coverage.</p>
+          </article>
+
+          <article class="story-card reveal" style="--delay:180ms">
+            <span class="story-num">03 · WHY THIS EXISTS</span>
+            <h3>You can't fix an alarm if you don't know it's off.</h3>
+            <p>CDC's official dashboard only displays sites that still report. If a city's site stops sending updates—or a major international airport has zero monitoring—it quietly disappears. Undercurrent puts every gap back on the map.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <!-- 3. Feature bento -->
     <section class="section surface" id="features" aria-labelledby="features-h">
@@ -580,7 +643,11 @@
                 </g>
               </svg>
             </div>
-            <div class="foot"><a class="link-arrow" href="map.html">Open the map</a></div>
+            <div class="foot">
+              <a class="link-arrow" href="map.html">Open the map</a>
+              <span style="display:inline-block;width:18px"></span>
+              <a class="link-arrow" href="map.html#pathogen=H5+bird+flu">Try H5 bird flu filter</a>
+            </div>
           </article>
 
           <article class="card half reveal" style="--delay:0ms">
