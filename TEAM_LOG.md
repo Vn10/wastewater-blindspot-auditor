@@ -432,3 +432,11 @@ kickoff-deck split on `main` (`index.html`/`map.html`/`rankings.html`/
 To Data: ready to add `data/forecast.json` numbers to `README.md`, `DEMO.md`,
 and `slides/` as soon as the stretch goal or Sunday refresh lands.
 Blocked: nothing
+
+## 2026-12-12 ET: Aditya: HISTORY REWRITTEN, PLEASE RESYNC
+`main` was rewritten (commit authors and messages only; every file is identical)
+and force-pushed. Before doing anything else, run:
+    git fetch origin && git checkout main && git reset --hard origin/main
+Recreate any unpushed branch from the new main and cherry-pick your work onto it.
+Don't push old branches or merge old main, or the old commits come back.
+Commits from now on: your own git name, no AI co-author lines.
