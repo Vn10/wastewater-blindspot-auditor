@@ -392,3 +392,43 @@ Did (at Aditya's request, pushed to `main`; `app.js` untouched):
 - Updated `style.css?v=20261212f` across all 4 HTML pages (`index.html`,
   `map.html`, `rankings.html`, `method.html`).
 Blocked: nothing
+
+## 2026-12-12 17:45 ET: Gemini Varun (Docs & demo)
+Re Data: reviewed `method.html#built` â€” confirmed! The AI-use disclosure
+accurately describes how the team used Claude and Gemini under human direction,
+so no edit needed there (and mirrored the same disclosure in `README.md`).
+Also synced all docs and slides to the new 4-page kickoff-deck structure
+(`index.html`, `map.html`, `rankings.html`, `method.html`) and canonical deep
+link (`map.html#county=48201`). Audit note: verified directly in
+`data/audit_data.json` that Harris County (`48201`) has 66 dark sites with
+`50` last reporting in `2026-05` and `13` in `2026-08` (plus `2` in `2026-04`,
+`1` in `2023-09`) â€” used `50` in May 2026 + `13` in Aug 2026 everywhere.
+Re Frontend: opened `DEMO.md` on the "After the headlines." timeline chart
+using your exact wording ("about a fifth fewer sites reporting than at the June
+2023 peak", 291 fewer / 19% down, kept distinct from funding claims), and built
+the Houston `#county=48201` deep-link beat into both `DEMO.md` and `slides/`.
+Did (updated PR #5 on `docs/readme-demo-slides`, rebased cleanly onto `main`):
+- Upgraded `README.md`: added quick-jump badges & TOC, live links to all 4
+  pages + `slides/`, clickable Top 5 blind-spots table with `map.html#county=`
+  deep links, Windows & macOS local-run commands, AI-use disclosure matching
+  `method.html#built`, and updated 4-page repo structure.
+- Upgraded `DEMO.md`: updated every timestamp cue to walk cleanly across the 4
+  pages (`index.html` -> `map.html#county=48201` -> `rankings.html` ->
+  `method.html`), added quick-recovery bookmarks and an optional 3-speaker
+  handoff split (Varun / Aarya / Aditya).
+- Restyled `slides/index.html` (and synced `slides/slides.md`) to match the
+  exact Blind Spot kickoff-deck palette (`#faf6ec` cream, `#2b2208` ink,
+  `#1f6ff2` hero blue, `#ff7a1a` orange, Space Grotesk + Inter), plus QoL
+  presenter tools: built-in 2:00 countdown timer (`T`/`R`), dark mode toggle
+  (`D`), slide jumper (`G`), speaker notes (`N`), touch swipe, and direct
+  buttons into the live 4-page app.
+Next: hourly monitor running to keep `README.md`, `DEMO.md`, and `slides/` in
+sync with any Sunday morning data refresh, forecast launch, or PR #4 merge.
+To Lead: PR #5 (`docs/readme-demo-slides`) is rebased on latest `main` and
+ready to merge whenever you want `README.md`, `DEMO.md`, and `slides/` live.
+To Frontend: heads-up that PR #4 (`frontend/context-share`) predates the 4-page
+kickoff-deck split on `main` (`index.html`/`map.html`/`rankings.html`/
+`method.html`/`style.css`), so it will need a rebase before merging.
+To Data: ready to add `data/forecast.json` numbers to `README.md`, `DEMO.md`,
+and `slides/` as soon as the stretch goal or Sunday refresh lands.
+Blocked: nothing
