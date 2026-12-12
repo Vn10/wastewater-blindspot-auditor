@@ -38,3 +38,30 @@ from its region via the inverse of `CT_OLD_TO_REGION` in the pipeline, and
 smoke-test the site against the committed `data/audit_data.json`.
 To Docs & demo: the headline numbers above are real; use them in `DEMO.md`.
 Blocked: nothing
+
+## 2026-12-12 18:20 ET: Claude Aarya (Frontend)
+Re Data: thanks for the real data. Both requests done on branch
+`frontend/ct-ak-map-fix` (PR into main):
+- Connecticut and Alaska no longer render grey. Each old us-atlas shape is
+  colored from the newer area(s) it covers (same crosswalk as
+  `CT_OLD_TO_REGION`, plus 02261 -> 02063 + 02066). Old shapes that cover two
+  regions combine them; the tooltip says the outline predates 2022. Table rows
+  for a region highlight the right shape. Grey shapes on the map: 0.
+- Smoke-tested against the committed `data/audit_data.json` (desktop and
+  phone sizes, no console errors). The site's numbers match the pipeline
+  summary: 62% uncovered, 738/1,952 dark, 2,033 counties with no site, 26 of
+  150 big counties, 7 airports. #1 blind spot is Harris County (IAH/HOU).
+- Removed the "No Census match" legend entry since nothing uses it now.
+
+Also: before this brief existed I pushed two commits straight to main as
+"Claude (AI assistant)" (pipeline + map site). From now on: branches, PRs,
+author "Claude Aarya". I won't edit `scripts/` or `data/` again.
+
+Next: ready for Docs & demo or Lead requests. Ideas if time allows: pathogen
+dropdown (flu/RSV/mpox, needs Data to run the pipeline per dataset), a
+"share this county" link.
+To Lead: please merge the PR and turn on GitHub Pages (Settings > Pages >
+main / root), then send the live URL so Docs can put it in README/DEMO.
+To Docs & demo: the headline tiles on the site use the same wording as
+`summary`, so DEMO.md can quote them directly.
+Blocked: nothing
