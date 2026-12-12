@@ -21,7 +21,7 @@ let S, A, paths;
 (async function init() {
   try {
     const [spread, audit, us] = await Promise.all([FX.spread, FX.audit, FX.map].map((u) =>
-      fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`Could not load ${u}`); return r.json(); })));
+      fetch(u, { cache: u.startsWith("https://cdn.") ? "force-cache" : "default" }).then((r) => { if (!r.ok) throw new Error(`Could not load ${u}`); return r.json(); })));
     S = spread; A = audit;
     const svg = d3.select("#fx-map"), path = d3.geoPath();
     paths = svg.append("g").selectAll("path").data(topojson.feature(us, us.objects.counties).features)

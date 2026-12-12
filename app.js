@@ -1,4 +1,4 @@
-/* Wastewater Blindspot Auditor - front end.
+/* Undercurrent — U.S. wastewater surveillance audit front end.
  *
  * Reads data/audit_data.json (made by scripts/fetch_cdc_data.py) and
  * data/major_airports.json, then draws the county map, stat tiles and
@@ -71,10 +71,10 @@ async function init() {
   }
   const hasMap = !!$("map");
   const [data, airportFile, us, forecast] = await Promise.all([
-    fetchJson(DATA_URL),
-    fetchJson(AIRPORTS_URL),
-    hasMap ? fetchJson(MAP_URL) : null,
-    fetchJson(FORECAST_URL).catch(() => null), // missing file = no forecast UI
+    fetchJson(DATA_URL, { ttlMs: 600000 }),
+    fetchJson(AIRPORTS_URL, { ttlMs: 600000 }),
+    hasMap ? fetchJson(MAP_URL, { immutable: true }) : null,
+    fetchJson(FORECAST_URL, { ttlMs: 600000 }).catch(() => null), // missing file = no forecast UI
   ]);
   state.data = data;
   state.forecast = forecast && forecast.sites && forecast.counties ? forecast : null;
@@ -109,10 +109,24 @@ async function init() {
   if (startCounty && (shapeRecord(startCounty))) openCounty(startCounty, { scroll: true });
 }
 
-async function fetchJson(url) {
-  const r = await fetch(url, { cache: "no-cache" });
+async function fetchJson(url, { immutable = false, ttlMs = 0 } = {}) {
+  const key = ttlMs ? `uc_cache_v1:${url}` : null;
+  if (key) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - parsed.t < ttlMs) return parsed.d;
+      }
+    } catch {}
+  }
+  const r = await fetch(url, { cache: immutable ? "force-cache" : "default" });
   if (!r.ok) throw new Error(`Could not load ${url} (HTTP ${r.status})`);
-  return r.json();
+  const data = await r.json();
+  if (key) {
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch {}
+  }
+  return data;
 }
 
 function showError(err) {
@@ -512,7 +526,7 @@ function showTip(event, fips) {
       <div class="row"><span>Sites (active / stale / dark)</span><span>${c.sitesActive} / ${c.sitesStale} / ${c.sitesDark}</span></div>
       <div class="row"><span>Last report</span><span>${c.lastReport || "never"}</span></div>
       ${c.airports.length ? `<div class="row"><span>Airports</span><span>${c.airports.join(", ")}</span></div>` : ""}
-      ${c.rank && isFinite(c.rank) ? `<div class="row"><span>Blind-spot rank</span><span>#${fmt(c.rank)}</span></div>` : ""}
+      ${c.rank && isFinite(c.rank) ? `<div class="row"><span>Coverage-gap rank</span><span>#${fmt(c.rank)}</span></div>` : ""}
       ${state.forecast ? `<div class="row"><span>Expected to lose coverage, 90 days</span><span>${fmt(riskFor(fips).people)}</span></div>` : ""}
       ${c.shapeNote ? `<div class="tip-note">Map outline predates 2022. Figures are for ${escapeHtml(c.parts.map((p) => p.name.split(", ")[0]).join(" and "))}.</div>` : ""}`;
   }
@@ -522,8 +536,7 @@ function showTip(event, fips) {
   const w = tip.offsetWidth, h = tip.offsetHeight;
   if (x + w > wrap.width) x = Math.max(0, x - w - 28);
   if (y + h > wrap.height) y = Math.max(0, y - h - 28);
-  tip.style.left = `${x}px`;
-  tip.style.top = `${y}px`;
+  tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
 }
 
 function hideTip() { $("tooltip").hidden = true; }
@@ -576,7 +589,7 @@ function renderDetails() {
     `${pct(c.coverage)} covered by active sites`,
     `${fmt(c.uncovered)} not covered`,
   ];
-  if (c.rank && isFinite(c.rank)) bits.push(`blind-spot rank #${fmt(c.rank)}`);
+  if (c.rank && isFinite(c.rank)) bits.push(`coverage-gap rank #${fmt(c.rank)}`);
   if (c.airports.length) bits.push(`airports: ${c.airports.join(", ")}`);
   $("d-sub").textContent = bits.join(" · ");
 
@@ -808,7 +821,7 @@ function exportCsv() {
   const a = document.createElement("a");
   const scope = ($("f-state").value || "US").replace(/\s+/g, "_");
   a.href = URL.createObjectURL(blob);
-  a.download = `wastewater_blind_spots_${scope}_${state.data.summary.reference_date}.csv`;
+  a.download = `undercurrent_coverage_gaps_${scope}_${state.data.summary.reference_date}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
