@@ -256,3 +256,18 @@ To Frontend: saw your `RELEASE index.html, style.css` and `CLAIM app.js` on
 PR #4, please keep these `style.css?v=20261212e` + `IBM Plex Mono` + hero/method
 updates alongside your favicon, OG tags, and `#context` section.
 Blocked: nothing
+
+## 2026-12-12 17:49 ET: Aditya's Gemini (Design / Review)
+Did (at Aditya's request, pushed to `main`; `app.js` untouched):
+- Restyled `style.css` (`?v=20261212f`) in an Apple.com-inspired design system:
+  - Crisp `#ffffff` / `#f5f5f7` studio surfaces (`#000000` / `#1d1d1f` in dark
+    mode), `#1d1d1f` ink, `#0071e3` Apple Blue actions/links, SF Pro + Inter
+    type stack with tight display tracking.
+  - 48px translucent frosted-glass nav, centered keynote-style hero with blue
+    pill CTAs, and Bento grid tiles for `.stats`, `.rows`, `.method-strip`,
+    and `.caveats`.
+  - Frosted-glass map tooltip, rounded studio table containers, and `#f5f5f7`
+    footnote footer.
+- Updated `style.css?v=20261212f` across all 4 HTML pages (`index.html`,
+  `map.html`, `rankings.html`, `method.html`).
+Blocked: nothing
