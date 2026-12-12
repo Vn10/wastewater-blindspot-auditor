@@ -13,8 +13,8 @@ Standard library only, so it runs on any Python 3.8+ with no installs.
 
 Usage:
   python scripts/fetch_cdc_data.py
-  python scripts/fetch_cdc_data.py --stale-days 21 --dark-days 60
-  python scripts/fetch_cdc_data.py --dataset ymmh-divb     (another pathogen)
+  python scripts/fetch_cdc_data.py --stale-days 21 --dark-days 90
+  python scripts/fetch_cdc_data.py --dataset ymmh-divb     (flu only; default is every pathogen)
 
 Definitions (also shown on the site):
   Active    - site reported within --stale-days of the newest date in the dataset
@@ -137,9 +137,21 @@ def pick(cols, key, required=True):
     return None
 
 
+# CDC's public per-sample NWSS datasets. They share one site-id space, so a
+# site counts as reporting if it sent a sample for ANY of these.
+DATASETS = {
+    "j9g8-acpt": "COVID-19",
+    "ymmh-divb": "Influenza A",
+    "45cq-cw4i": "RSV",
+    "akvg-8vrb": "Measles",
+    "mtpu-urpp": "H5 bird flu",
+    "xpxn-rzgz": "Mpox",
+}
+
+
 def fetch_sites(dataset):
-    """One row per site: last report date, population served, counties."""
-    print(f"[1/4] CDC NWSS dataset {dataset}")
+    """Grouped rows for one dataset: site, date range, population, counties."""
+    print(f"  dataset {dataset} ({DATASETS.get(dataset, '?')})")
     cols = discover_columns(dataset)
     c = {k: pick(cols, k, required=k in ("site", "date")) for k in CANDIDATES}
     print("  using columns:", {k: v for k, v in c.items() if v})
@@ -166,32 +178,51 @@ def fetch_sites(dataset):
             break
         offset += page
 
-    # Keep the most recent combination per site (population or county
-    # lists sometimes change over a site's life).
-    sites = {}
+    out = []
     for r in rows:
-        sid = r.get(c["site"])
-        last = (r.get("last_date") or "")[:10]
-        if not sid or not last:
-            continue
-        prev = sites.get(sid)
-        first = (r.get("first_date") or "")[:10]
-        if prev is None or last > prev["last_date"]:
-            sites[sid] = {
-                "site_id": sid,
-                "wwtp_id": r.get(c["wwtp"]) if c["wwtp"] else None,
-                "last_date": last,
-                "first_date": min(first, prev["first_date"]) if prev and prev["first_date"] else first,
-                "population_served": to_int(r.get(c["pop"])) if c["pop"] else 0,
-                "county_fips": split_fips(r.get(c["fips"])) if c["fips"] else [],
-                "county_names": r.get(c["county_names"]) if c["county_names"] else None,
-                "jurisdiction": r.get(c["juris"]) if c["juris"] else None,
-                "sample_location": r.get(c["location"]) if c["location"] else None,
-                "source": r.get(c["source"]) if c["source"] else None,
-            }
-        elif first and first < prev["first_date"]:
-            prev["first_date"] = first
+        out.append({
+            "site_id": r.get(c["site"]),
+            "wwtp_id": r.get(c["wwtp"]) if c["wwtp"] else None,
+            "last_date": (r.get("last_date") or "")[:10],
+            "first_date": (r.get("first_date") or "")[:10],
+            "population_served": to_int(r.get(c["pop"])) if c["pop"] else 0,
+            "county_fips": split_fips(r.get(c["fips"])) if c["fips"] else [],
+            "county_names": r.get(c["county_names"]) if c["county_names"] else None,
+            "jurisdiction": r.get(c["juris"]) if c["juris"] else None,
+            "sample_location": r.get(c["location"]) if c["location"] else None,
+            "source": r.get(c["source"]) if c["source"] else None,
+            "pathogen": DATASETS.get(dataset, dataset),
+        })
+    return out
 
+
+def build_sites(rows, today=None):
+    """One record per site, from the grouped rows of every dataset.
+
+    - Descriptive fields come from the site's newest row; ties go to the
+      State_Territory row, then by source name, so runs are repeatable.
+    - population_served is the site's largest reported value: CDC sometimes
+      re-reports a big plant with a tiny figure (San Antonio fell from 630k to
+      12k), which would make an active county look uncovered.
+    - Dates after today are dropped so one typo can't mark every site dark.
+    """
+    today = (today or dt.date.today()).isoformat()
+    rows = [r for r in rows if r["site_id"] and r["last_date"] and r["last_date"] <= today]
+    rows.sort(key=lambda r: (r["last_date"], r["source"] == "State_Territory", r["source"] or ""))
+    sites = {}
+    for r in rows:  # oldest first, so the newest row overwrites
+        prev = sites.get(r["site_id"])
+        site = dict(r)
+        site.pop("pathogen")
+        if prev:
+            site["population_served"] = max(prev["population_served"], r["population_served"])
+            site["first_date"] = min(filter(None, [prev["first_date"], r["first_date"]]), default="")
+            site["pathogens"] = prev["pathogens"]
+        else:
+            site["pathogens"] = []
+        if r["pathogen"] not in site["pathogens"]:
+            site["pathogens"].append(r["pathogen"])
+        sites[r["site_id"]] = site
     print(f"  {len(sites)} unique sampling sites")
     return list(sites.values())
 
@@ -373,13 +404,14 @@ def audit(sites, counties, airports, stale_days, dark_days, airport_weight):
 # 4. Write outputs
 # --------------------------------------------------------------------------
 
-def write_outputs(dataset, args, summary, counties, ranked, sites):
+def write_outputs(datasets, args, summary, counties, ranked, sites):
     print("[4/4] Writing outputs")
     os.makedirs(DATA, exist_ok=True)
     payload = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "source": {
-            "nwss_dataset": f"{SOCRATA}/d/{dataset}",
+            "nwss_dataset": f"{SOCRATA}/d/{datasets[0]}",  # kept for app.js
+            "nwss_datasets": {DATASETS.get(d, d): f"{SOCRATA}/d/{d}" for d in datasets},
             "census": "US Census Bureau county population estimates (co-est alldata CSV)",
             "airports": "data/major_airports.json (hand-built, see note in file)",
         },
@@ -390,6 +422,8 @@ def write_outputs(dataset, args, summary, counties, ranked, sites):
             "days_measured_from": "newest report date in the dataset",
             "risk_score": "people not covered by an active site x airport_weight if the county has a major airport",
             "caveats": [
+                "A site counts as reporting if it sent a sample for any pathogen CDC publishes (COVID-19, flu A, RSV, measles, H5 bird flu, mpox). Polio and norovirus have no public site-level CDC data.",
+                "Population served is each site's largest reported value, because CDC sometimes re-reports a large plant with a much smaller figure.",
                 "Only programs that report to CDC's public NWSS dataset are counted (state/territory programs, CDC contractors, and WastewaterSCAN). Local or private testing that doesn't report to CDC is invisible here.",
                 "Sewersheds that cross county lines are split by county population, an approximation.",
                 "Population served is as reported to CDC. Overlapping sewersheds can double-count people.",
@@ -446,8 +480,8 @@ def print_summary(summary, ranked):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--dataset", default="j9g8-acpt", help="CDC Socrata dataset id (default: SARS-CoV-2)")
-    p.add_argument("--stale-days", type=int, default=21)
+    p.add_argument("--dataset", action="append", help="CDC Socrata dataset id; repeat for several (default: all in DATASETS)")
+    p.add_argument("--stale-days", type=int, default=30)
     p.add_argument("--dark-days", type=int, default=60)
     p.add_argument("--airport-weight", type=float, default=2.0)
     args = p.parse_args()
@@ -457,13 +491,15 @@ def main():
     with open(os.path.join(DATA, "major_airports.json")) as f:
         airports = json.load(f)["airports"]
 
-    sites = fetch_sites(args.dataset)
+    datasets = args.dataset or list(DATASETS)
+    print("[1/4] CDC NWSS data")
+    sites = build_sites([r for d in datasets for r in fetch_sites(d)])
     if not sites:
         raise SystemExit("No sites returned. Check the dataset id.")
     counties = fetch_counties()
     summary, county_out, ranked = audit(sites, counties, airports,
                                         args.stale_days, args.dark_days, args.airport_weight)
-    write_outputs(args.dataset, args, summary, county_out, ranked, sites)
+    write_outputs(datasets, args, summary, county_out, ranked, sites)
     print_summary(summary, ranked)
 
 
