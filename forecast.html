@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forecast · Blindspot Auditor</title>
+  <meta name="description" content="A two-week, county-level forecast of wastewater virus levels, including estimates for counties without testing.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blindspot Auditor">
+  <meta property="og:title" content="The map · Blindspot Auditor">
+  <meta property="og:description" content="Sewage testing spots outbreaks before clinics do. After COVID left the headlines, hundreds of CDC testing sites went silent. See which counties are no longer watched.">
+  <meta property="og:url" content="https://vn10.github.io/wastewater-blindspot-auditor/map.html">
+  <meta property="og:image" content="https://vn10.github.io/wastewater-blindspot-auditor/assets/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#faf6ec">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261212f">
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Blindspot Auditor</span></a>
+      <div class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Map</a>
+        <a href="rankings.html">Blind spots</a>
+        <a href="method.html">Method</a>
+        <a href="forecast.html" aria-current="page">Forecast</a>
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor" class="ext">GitHub</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Forecast</p>
+      <h1>Where it's spreading.</h1>
+      <p class="lede">A two-week forecast of wastewater virus levels for every county, from a random forest trained on
+        CDC data since 2022. Counties without testing are estimated from their neighbors. Below the map: how well it did
+        on weeks and counties it had never seen.</p>
+      <p class="asof" id="asof">Loading forecast…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card controls" aria-label="Forecast options">
+      <label>Virus
+        <select id="fx-pathogen">
+          <option value="COVID-19">COVID-19</option>
+          <option value="Influenza A">Influenza A</option>
+          <option value="RSV">RSV</option>
+        </select>
+      </label>
+      <label>Show
+        <select id="fx-view">
+          <option value="level">Level in 2 weeks</option>
+          <option value="trend">Rising or falling</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card map-card">
+      <div class="legend" id="fx-legend" aria-label="Map legend"></div>
+      <div class="map-wrap">
+        <svg id="fx-map" viewBox="0 0 975 610" role="img" aria-label="Map of predicted wastewater virus levels by county"></svg>
+        <div class="tooltip" id="fx-tip" role="status" aria-live="polite" hidden></div>
+      </div>
+      <p class="note">Levels use CDC's Wastewater Viral Activity Level categories. Faded counties have no testing and are estimated from counties within 250 km.</p>
+    </section>
+
+    <section class="block two-col">
+      <div>
+        <h2>Biggest expected rises.</h2>
+        <p class="note">Counties with testing, by predicted increase over the next two weeks.</p>
+        <div class="table-scroll short">
+          <table id="fx-rising">
+            <thead><tr><th scope="col">County</th><th scope="col" class="num">Now</th><th scope="col" class="num">In 2 weeks (90% range)</th><th scope="col">Level</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h2>Untested, likely high.</h2>
+        <p class="note">Counties with no testing, by estimated level times population.</p>
+        <div class="table-scroll short">
+          <table id="fx-untested">
+            <thead><tr><th scope="col">County</th><th scope="col" class="num">Population</th><th scope="col" class="num">Neighbors now</th><th scope="col" class="num">Est. in 2 weeks</th><th scope="col">Level</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>How well does it work?</h2>
+      <p class="note">Tested on weeks after June 2025 that the model never trained on. The 95% confidence intervals come
+        from a bootstrap: we resampled whole counties 1,000 times and recomputed every score.</p>
+      <ol class="rows static" id="fx-validation"></ol>
+    </section>
+
+    <section class="block">
+      <h2>Limits.</h2>
+      <ul class="caveats" id="fx-caveats"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span class="brand small"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Blindspot Auditor</span></span>
+      <span>Built for the Blind Spot hackathon, 12–13 December 2026. Public CDC and Census data only.
+        <a href="method.html#built">How we built it</a>.</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="forecast.js?v=20261212c"></script>
+</body>
+</html>

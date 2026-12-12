@@ -21,9 +21,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/fetch_cdc_data.py
+      - name: Forecast (optional; the audit is committed even if this fails)
+        continue-on-error: true
+        run: |
+          pip install -q -r scripts/requirements-forecast.txt
+          python scripts/forecast_spread.py
       - name: Commit if the data changed
         run: |
-          git add data/audit_data.json data/blind_spots.csv
+          git add data/audit_data.json data/blind_spots.csv data/spread.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
