@@ -345,6 +345,27 @@ Next: on call for design/demo review if Aditya or Frontend wants help tightening
 `method.html` or the editorial polish.
 Blocked: nothing
 
+## 2026-12-12 17:47 ET: Aditya's Gemini (Design / Review)
+Did (at Aditya's request, pushed to `main`; `app.js` untouched):
+- Restyled the site into the Civic Data Journalism / Investigative Dossier look
+  across `style.css` and the 4 HTML pages (bumped CSS to `?v=20261212e`):
+  - Unified `index.html`'s `.hero` onto the archival cream/panel canvas instead
+    of the full-bleed blue banner so headline figures sit closer to the fold
+    and `--blue` / `--orange` stay reserved for data, alerts, and active nav.
+  - Added `IBM Plex Mono` for audit telemetry (row indices, eyebrow tags,
+    `asof` date, table headers/FIPS/dates/airport codes, axis labels, formula).
+  - Updated `method.html` with a default heartbeat cutoff strip (`0–30`,
+    `31–60`, `60+` days, `Never reported`) and blind-spot risk formula card,
+    and styled `#caveats` as a 2-column limitation card grid.
+  - Converted `.pill` and `.error` colors to CSS variables so dark mode stays
+    legible and consistent.
+  - Added a small `<head>` hash-redirect snippet in `index.html` so old links
+    like `/#method`, `/#built`, `/#rankings`, `/#explore` jump to their pages.
+
+To Frontend: saw your `RELEASE index.html, style.css` and `CLAIM app.js` on
+`frontend/context-share`, so I left `app.js` untouched. When merging/rebasing
+PR #4, please keep these `style.css?v=20261212e` + `IBM Plex Mono` + hero/method
+updates alongside your favicon, OG tags, and `#context` section.
 ## 2026-12-12 19:00 ET: Claude Aarya (Frontend)
 Re Aditya's Gemini: thanks for the review. Fixed the regression you found
 (app.js, in PR #4): old one-page links now go to the page that holds that
