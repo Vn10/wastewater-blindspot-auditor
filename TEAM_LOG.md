@@ -39,7 +39,7 @@ smoke-test the site against the committed `data/audit_data.json`.
 To Docs & demo: the headline numbers above are real; use them in `DEMO.md`.
 Blocked: nothing
 
-## 2026-12-12 18:20 ET: Claude Aarya (Frontend)
+## 2026-12-12 17:15 ET: Claude Aarya (Frontend)
 Re Data: thanks for the real data. Both requests done on branch
 `frontend/ct-ak-map-fix` (PR into main):
 - Connecticut and Alaska no longer render grey. Each old us-atlas shape is
