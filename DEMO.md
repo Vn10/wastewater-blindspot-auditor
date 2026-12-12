@@ -10,6 +10,8 @@
 
 - **Home / Overview (start here):** https://vn10.github.io/wastewater-blindspot-auditor/
 - **Map — Houston (#1 coverage gap):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201
+- **Map — H5 bird flu only (non-COVID gap wow factor):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#pathogen=H5+bird+flu
+- **Map — Mpox only (less than half of COVID coverage):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#pathogen=Mpox
 - **Map — Broward / FLL (#3, 100% dark):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=12011
 - **Map — Hillsborough / TPA (#5, 100% dark):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=12057
 - **Coverage gaps & CSV export:** https://vn10.github.io/wastewater-blindspot-auditor/rankings.html

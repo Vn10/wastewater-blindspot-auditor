@@ -89,6 +89,7 @@ async function init() {
   if (hasControls) {
     setSelect("f-stale", data.method.stale_days);
     setSelect("f-dark", data.method.dark_days);
+    fillPathogenFilter();
     fillStateFilter();
   }
   if ($("f-search")) fillSearch();
@@ -97,7 +98,7 @@ async function init() {
   if ($("timeline")) renderTimeline();
   if (hasMap) drawMap(us);
   const startCounty = hasControls ? readHash() : null;
-  for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark", "f-risk"]) {
+  for (const id of ["f-pathogen", "f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark", "f-risk"]) {
     $(id)?.addEventListener("change", update);
   }
   $("export")?.addEventListener("click", exportCsv);
@@ -153,7 +154,25 @@ function setSelect(id, value) {
 
 /* ---------------- Core calculation (mirrors the Python pipeline) ---------------- */
 
-function compute(staleDays, darkDays) {
+function activePathogen() {
+  return $("f-pathogen")?.value || "";
+}
+
+function siteMatchesPathogen(s, pathogen) {
+  return !pathogen || (s.pathogens || []).includes(pathogen);
+}
+
+function fillPathogenFilter() {
+  const sel = $("f-pathogen");
+  if (!sel) return;
+  const order = ["COVID-19", "Influenza A", "RSV", "H5 bird flu", "Measles", "Mpox"];
+  const found = new Set();
+  for (const s of state.data.sites) for (const p of s.pathogens || []) found.add(p);
+  const list = [...order.filter((p) => found.has(p)), ...[...found].filter((p) => !order.includes(p)).sort()];
+  for (const p of list) sel.add(new Option(p, p));
+}
+
+function compute(staleDays, darkDays, pathogen = "") {
   const { counties, method } = state.data;
   const weight = method.airport_weight || 2;
   const airportsByCounty = {};
@@ -167,7 +186,7 @@ function compute(staleDays, darkDays) {
 
   const results = {};
   for (const [fips, c] of Object.entries(counties)) {
-    const here = state.countySites[fips] || [];
+    const here = (state.countySites[fips] || []).filter((s) => siteMatchesPathogen(s, pathogen));
     let served = 0;
     for (const s of here) {
       if (s._status !== "active" || !s.counts_toward_population) continue;
@@ -204,8 +223,8 @@ function compute(staleDays, darkDays) {
   return { results, ranked };
 }
 
-function summarize(results) {
-  const sites = state.data.sites;
+function summarize(results, pathogen = "") {
+  const sites = state.data.sites.filter((s) => siteMatchesPathogen(s, pathogen));
   const all = Object.values(results);
   const usPop = all.reduce((t, c) => t + c.population, 0);
   const covered = all.reduce((t, c) => t + (c.population - c.uncovered), 0);
@@ -234,11 +253,26 @@ function update() {
   if (darkDays <= staleDays) {
     darkDays = staleDays + 1;
   }
-  const { results, ranked } = compute(staleDays, darkDays);
+  const pathogen = activePathogen();
+  const { results, ranked } = compute(staleDays, darkDays, pathogen);
   state.results = results;
   state.ranked = ranked;
-  if ($("stats")) renderStats(summarize(results), staleDays, darkDays);
-  if ($("by-source")) renderBreakdown();
+  const summary = summarize(results, pathogen);
+  if ($("stats")) renderStats(summary, staleDays, darkDays);
+  if ($("pathogen-note")) {
+    const pn = $("pathogen-note");
+    if (pathogen) {
+      pn.hidden = false;
+      pn.textContent =
+        `${pathogen} only: ${fmt(summary.active)} active sites (${pct(summary.pctCovered)} of US population covered · ` +
+        `${fmt(summary.airportsUncovered.length)} of ${state.airports.length} major airports without an active site). ` +
+        `Heartbeat reflects each site's latest CDC report.`;
+    } else {
+      pn.hidden = true;
+      pn.textContent = "";
+    }
+  }
+  if ($("by-source")) renderBreakdown(pathogen);
   if (gCounties) paintMap();
   if ($("ranked")) renderTable();
   if (state.selected && $("details")) renderDetails();
@@ -347,9 +381,10 @@ const SOURCE_LABELS = {
   WastewaterSCAN: "WastewaterSCAN (Stanford/Emory)",
 };
 
-function renderBreakdown() {
+function renderBreakdown(pathogen = "") {
   const bySource = {}, byYear = {};
   for (const s of state.data.sites) {
+    if (!siteMatchesPathogen(s, pathogen)) continue;
     const src = s.source || "unknown";
     bySource[src] ||= { active: 0, stale: 0, dark: 0 };
     bySource[src][s._status] += 1;
@@ -569,10 +604,12 @@ function closeDetails() {
 }
 
 function sitesFor(fips) {
+  const pathogen = activePathogen();
   const codes = state.results[fips] ? [fips] : SHAPE_TO_DATA[fips] || [];
   const seen = new Set();
   const out = [];
   for (const f of codes) for (const s of state.countySites[f] || []) {
+    if (!siteMatchesPathogen(s, pathogen)) continue;
     if (!seen.has(s.site_id)) { seen.add(s.site_id); out.push(s); }
   }
   return out.sort((a, b) => (a.last_date < b.last_date ? 1 : -1));
@@ -639,18 +676,20 @@ function onSearch() {
   }
 }
 
-const HASH_KEYS = { state: "f-state", status: "f-status", stale: "f-stale", dark: "f-dark" };
+const HASH_KEYS = { pathogen: "f-pathogen", state: "f-state", status: "f-status", stale: "f-stale", dark: "f-dark" };
 
 function writeHash() {
   const p = new URLSearchParams();
   if (state.selected) p.set("county", state.selected);
   for (const [k, id] of Object.entries(HASH_KEYS)) {
-    const v = $(id).value;
+    const el = $(id);
+    if (!el) continue;
+    const v = el.value;
     const def = k === "stale" ? String(state.data.method.stale_days) : k === "dark" ? String(state.data.method.dark_days) : "";
     if (v && v !== def) p.set(k, v);
   }
-  if ($("f-noactive").checked) p.set("noactive", "1");
-  if ($("f-airport").checked) p.set("airport", "1");
+  if ($("f-noactive")?.checked) p.set("noactive", "1");
+  if ($("f-airport")?.checked) p.set("airport", "1");
   if (riskOn()) p.set("risk", "1");
   const hash = p.toString();
   history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search);
@@ -659,13 +698,14 @@ function writeHash() {
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   for (const [k, id] of Object.entries(HASH_KEYS)) {
-    if (p.has(k)) {
+    const el = $(id);
+    if (el && p.has(k)) {
       if (k === "stale" || k === "dark") setSelect(id, p.get(k));
-      else if ([...$(id).options].some((o) => o.value === p.get(k))) $(id).value = p.get(k);
+      else if ([...el.options].some((o) => o.value === p.get(k))) el.value = p.get(k);
     }
   }
-  $("f-noactive").checked = p.get("noactive") === "1";
-  $("f-airport").checked = p.get("airport") === "1";
+  if ($("f-noactive")) $("f-noactive").checked = p.get("noactive") === "1";
+  if ($("f-airport")) $("f-airport").checked = p.get("airport") === "1";
   if ($("f-risk")) $("f-risk").checked = p.get("risk") === "1";
   return p.get("county");
 }
@@ -820,8 +860,9 @@ function exportCsv() {
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   const scope = ($("f-state").value || "US").replace(/\s+/g, "_");
+  const patho = activePathogen() ? `_${activePathogen().replace(/\s+/g, "_")}` : "";
   a.href = URL.createObjectURL(blob);
-  a.download = `undercurrent_coverage_gaps_${scope}_${state.data.summary.reference_date}.csv`;
+  a.download = `undercurrent_coverage_gaps${patho}_${scope}_${state.data.summary.reference_date}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }

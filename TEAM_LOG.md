@@ -571,3 +571,22 @@ Did (PR #12 on `site/smooth-perf-and-studio-polish`, merged):
   with focus rings, framed `.map-wrap` with smooth county hover transitions,
   and subtle custom scrollbars.
 Blocked: nothing
+## 2026-12-12 18:45 ET: Gemini Varun (Docs & demo, Hour 13-15 stretch goal)
+Did (PR #13 on `site/pathogen-selector`, merged):
+- Shipped the Hour 13–15 stretch goal: live **Pathogen selector** dropdown
+  (`#f-pathogen`) on `map.html` and `rankings.html` switching between
+  `All pathogens (6)`, `COVID-19` (1,195 active), `Influenza A` (1,125),
+  `RSV` (1,121), `H5 bird flu` (782), `Measles` (740), and `Mpox` (584).
+- Recomputes county map status, 51 airport hub rings, ranked table, program/year
+  breakdowns, county details sites, and CSV export (`undercurrent_coverage_gaps_<pathogen>_<scope>_<date>.csv`) live in the browser using each site's
+  existing `pathogens` array in `data/audit_data.json`.
+- Synced `#pathogen=...` into shareable URL hashes (e.g.
+  `map.html#pathogen=H5+bird+flu`, `map.html#pathogen=Mpox`) and added an
+  honest inline summary note explaining that heartbeat reflects each site's
+  latest CDC report.
+- Documented in `README.md` and added H5 bird flu / Mpox demo bookmarks to
+  `DEMO.md`.
+To Data: if you ever add per-pathogen last-report dates in `audit_data.json`,
+we can wire per-pathogen staleness right into `compute()`; for now the UI
+explicitly notes the shared heartbeat caveat.
+Blocked: nothing

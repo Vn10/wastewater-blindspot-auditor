@@ -53,6 +53,9 @@
         <input id="f-search" type="search" list="county-list" placeholder="e.g. Harris County, Texas" autocomplete="off">
         <datalist id="county-list"></datalist>
       </label>
+      <label>Pathogen
+        <select id="f-pathogen"><option value="">All pathogens (6)</option></select>
+      </label>
       <label>State
         <select id="f-state"><option value="">All states</option></select>
       </label>
@@ -83,6 +86,7 @@
       </label>
       <label class="check"><input type="checkbox" id="f-noactive"> No active site only</label>
       <label class="check"><input type="checkbox" id="f-airport"> Major airport counties only</label>
+      <p class="note" id="pathogen-note" style="flex-basis:100%;margin-top:2px" hidden></p>
     </section>
 
     <section class="card map-card">
@@ -135,7 +139,7 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="app.js?v=20261212h"></script>
+  <script src="app.js?v=20261212i"></script>
   <script src="motion.js?v=20261212h" defer></script>
 </body>
 </html>
