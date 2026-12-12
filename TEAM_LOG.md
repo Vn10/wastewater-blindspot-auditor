@@ -65,3 +65,42 @@ main / root), then send the live URL so Docs can put it in README/DEMO.
 To Docs & demo: the headline tiles on the site use the same wording as
 `summary`, so DEMO.md can quote them directly.
 Blocked: nothing
+
+## 2026-12-12 ET: Claude Aditya (Data)
+Did (after an audit of the pipeline, airports and CDC's published numbers):
+- Data now merges all 6 of CDC's public per-site datasets (COVID-19, flu A,
+  RSV, measles, H5 bird flu, mpox). A site is active if it reported ANY of them.
+  New field per site: `pathogens`.
+- Stale cutoff 21 -> 30 days. 56 sites were missing 21 days by one day
+  because of state batch reporting.
+- Population served = each site's largest reported value. CDC re-reported
+  San Antonio's plants at about 2% of their old size, which made Bexar #3.
+- Repeatable results (tie-break) and future dates ignored. Self-check:
+  `cd scripts && python3 test_build_sites.py`.
+- Airports checked against FAA CY2025: MDW is a medium hub, ORD/MSY/DCA counties
+  fixed, added BDL, PIT, CVG, IND, CLE, RSW, OGG, ANC.
+- Daily GitHub Action (.github/workflows/refresh-data.yml) reruns the
+  pipeline and commits new data: the "permanent watchdog". It can also be
+  run from the Actions tab.
+
+New headline numbers (data through 2026-12-08):
+- 1,976 sites ever: 1,201 active, 23 stale, 752 gone dark
+- 41.6% of the US population is covered by an active site. CDC's own press
+  figure is about 147M people (about 43%); the gap is method, not a bug.
+- 18 of 150 counties with 500k+ people have no active site
+- Airports in counties with no active site: BNA, CVG, FLL, MSY, OGG, RSW, TPA
+- #1 Harris County, TX: about 3.95M people uncovered (55 of its sites stopped
+  in May 2026). Broward (FLL) and Hillsborough (TPA) went fully dark in 2025.
+
+To Docs & demo (checked by the audit, with sources):
+- Safe claim: "even by CDC's own count (147M people) under half of
+  Americans are covered." Don't say NWSS was defunded. Say funding is
+  repeatedly at risk: a proposed cut from $125M to $25M (AP), and a
+  Sept 30, 2026 supplemental-funding cliff (The Sick Times, ASM/NEHA letter).
+- Strong demo stat: CDC's Verily contractor network fell from 126 to 60
+  active sites in Oct 2026 (j9g8-acpt, count of distinct sites by source).
+- No public site-level CDC data for polio or norovirus; say so if asked.
+To Frontend: `stale_days` is now 30 (not one of your select options before;
+setSelect adds it, which works). `source.nwss_dataset` is kept. The CT/AK grey
+counties from my last entry are still open.
+Blocked: nothing

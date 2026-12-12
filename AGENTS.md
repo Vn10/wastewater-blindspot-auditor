@@ -85,8 +85,8 @@ takes about 1 minute). It writes:
 ```
 {
   "generated_at": "2026-12-13T03:10:00+00:00",
-  "source":  { "nwss_dataset", "census", "airports" },     // citation strings
-  "method":  { "stale_days": 21, "dark_days": 60, "airport_weight": 2,
+  "source":  { "nwss_dataset", "nwss_datasets", "census", "airports" },     // citation strings
+  "method":  { "stale_days": 30, "dark_days": 60, "airport_weight": 2,
                "risk_score": "...", "caveats": ["..."] },  // show caveats on the site
   "summary": {
     "reference_date": "2026-12-08",          // newest CDC sample date
@@ -111,7 +111,7 @@ takes about 1 minute). It writes:
   "sites": [                                // one per CDC sampling site
     { "site_id", "last_date", "first_date", "population_served",
       "county_fips": ["01095"], "county_names", "jurisdiction": "al",
-      "sample_location": "wwtp" | "upstream", "source": "CDC_Verily",
+      "sample_location": "wwtp" | "upstream", "source": "CDC_Verily", "pathogens": ["COVID-19", "Measles"],
       "days_since_report", "status": "active" | "stale" | "dark",
       "counts_toward_population": true }
   ]
@@ -119,8 +119,8 @@ takes about 1 minute). It writes:
 ```
 
 Status meaning (put this legend on the map):
-- **active**: reported within 21 days of the newest CDC date
-- **stale**: last report 21 to 60 days before that
+- **active**: reported (any pathogen) within 30 days of the newest CDC date
+- **stale**: last report 30 to 60 days before that
 - **dark**: no report for more than 60 days
 - **none**: no CDC site in this county, ever
 
