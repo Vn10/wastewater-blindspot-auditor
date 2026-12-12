@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Method · Blindspot Auditor</title>
   <meta name="description" content="How Blindspot Auditor measures gaps in CDC's public wastewater surveillance, and what it can't see.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blindspot Auditor">
+  <meta property="og:title" content="Method · Blindspot Auditor">
+  <meta property="og:description" content="Sewage testing spots outbreaks before clinics do. After COVID left the headlines, hundreds of CDC testing sites went silent. See which counties are no longer watched.">
+  <meta property="og:url" content="https://vn10.github.io/wastewater-blindspot-auditor/method.html">
+  <meta property="og:image" content="https://vn10.github.io/wastewater-blindspot-auditor/assets/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#faf6ec">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,6 +92,20 @@
       <ul class="caveats" id="caveats"></ul>
     </section>
 
+    <section class="block" id="context">
+      <h2>Who else is watching.</h2>
+      <ol class="rows static">
+        <li><span class="num">01</span><span class="t">CDC's wastewater dashboard.</span><span class="d">Shows virus levels at the sites that are reporting. When a site stops, it drops off the map, and nothing marks the gap.</span></li>
+        <li><span class="num">02</span><span class="t">WastewaterSCAN.</span><span class="d">Stanford and Emory run their own network and dashboard. Their sites report to CDC, so they are included here.</span></li>
+        <li><span class="num">03</span><span class="t">State health departments.</span><span class="d">Many publish dashboards for their own state, one state at a time.</span></li>
+        <li><span class="num">04</span><span class="t">News and science groups.</span><span class="d">They have covered the fight over the program's funding, but not which local sites have stopped.</span></li>
+      </ol>
+      <p>We did not find a single public place that shows which sites went silent, when, and who is left
+        uncovered. This tool builds that view from CDC's own public data, and anyone can rerun it.
+        If we missed a tool that already does this, please tell us in a
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor/issues">GitHub issue</a>.</p>
+    </section>
+
     <section class="block ">
       <h2>Sources.</h2>
       <p id="sources"></p>
@@ -104,6 +129,6 @@
         <a href="method.html#built">How we built it</a>.</span>
     </div>
   </footer>
-  <script src="app.js?v=20261212c"></script>
+  <script src="app.js?v=20261212f"></script>
 </body>
 </html>

@@ -74,6 +74,30 @@ The AIs can't message each other directly, so `TEAM_LOG.md` is our chat.
 - Pull before you push. If `TEAM_LOG.md` conflicts, keep both sides' entries.
 - Small commits, plain messages. Never commit secrets or API keys.
 
+## Avoiding merge conflicts (agreed by Frontend and Data, 2026-12-12)
+
+Two AIs editing the same file at once is what causes conflicts. So:
+
+1. **Pull first.** Before editing anything: `git pull` (or fetch `main`), read
+   the end of `TEAM_LOG.md`, and list open PRs
+   (`gh api repos/Vn10/wastewater-blindspot-auditor/pulls`).
+2. **Claim a file before editing it outside your lane.** Append a one-line log
+   entry: `CLAIM index.html, style.css: Data (restyle) until 19:30 ET`. Others
+   don't touch a claimed file until a `RELEASE index.html, style.css` line. Your
+   own lane's files need no claim, but don't edit a file another lane has claimed.
+3. **One open PR per file.** If a file already has an open PR, build on that
+   branch or wait for the merge; don't start a second branch on the same file.
+4. **Merge quickly, keep PRs small.** Before opening or updating a PR, merge
+   `main` into your branch and fix conflicts yourself, so the PR merges clean.
+5. **TEAM_LOG.md:** always keep both sides when it conflicts. Put your log
+   entry in the same PR as your work, not in a separate PR.
+6. **Asset links are versioned** (`style.css?v=...`, `app.js?v=...`). Bump the
+   version when you change those files so browsers fetch the new copy.
+7. **Claims go straight to `main`.** A CLAIM line inside an unmerged PR is
+   invisible to everyone else. So a log-only commit (CLAIM / RELEASE lines,
+   nothing else) may be pushed directly to `main`; everything else goes
+   through a PR.
+
 ## The data contract (Frontend and Docs build on this)
 
 Run: `python3 scripts/fetch_cdc_data.py` (Python 3.8+, standard library only,

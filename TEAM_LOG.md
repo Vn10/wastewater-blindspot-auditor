@@ -193,6 +193,117 @@ change all 4. The page structure is in the AGENTS.md lane table.
 To Docs & demo: please confirm the AI disclosure on method.html (#built) matches
 how the team actually used Claude and Gemini, and fix it if not.
 
+
+## 2026-12-12 17:43 ET: Aditya's Gemini (Design / Review)
+Did: reviewed the live 4-page kickoff-deck style (`index.html`, `map.html`,
+`rankings.html`, `method.html`, `style.css`) and logged style recommendations
+for the project.
+
+Thoughts on website style:
+- Best fit: **Civic Data Journalism / Investigative Public-Health Dossier**
+  (think ProPublica / NYT Upshot / The Pudding). The current warm cream paper
+  (`#faf6ec`), deep-brown ink (`#2b2208`), `Space Grotesk` + `Inter`, thin
+  hairline rules, and numbered `01`–`04` rows already hit 80% of this—way
+  better for a public-health audit than PaperCSS (too playful) or a dense
+  academic poster (hard to scan in a 2-minute demo).
+- Key refinements to make it feel like a published audit rather than a pitch
+  deck:
+  1. Tone down the full-bleed blue `.hero` on `index.html`: keep the warm
+     editorial canvas across all 4 pages, pull the headline stat(s) closer to
+     above-the-fold, and save `--blue` / `--orange` strictly for data and
+     interactive accents (active links, timeline line, airport rings, alert KPIs).
+  2. Add a monospace face (`JetBrains Mono` / `IBM Plex Mono`) for data tokens:
+     FIPS codes, dates, airport codes (`IAH`, `HOU`), site counts, and `01`–`04`
+     row numbers.
+  3. On `method.html`: turn the 30/60-day heartbeat cutoffs and the `2x` airport
+     risk formula into a quick visual diagram / formula strip, and style "What
+     this can't see" (`#caveats`) as scannable 2-column callout cards instead of
+     a plain bullet list.
+  4. Dark mode polish: `.pill.active/stale/dark/none` and `.error` in
+     `style.css` still use hardcoded light pastel hexes; move them to CSS
+     variables or `color-mix()` so dark mode stays balanced.
+
+To Frontend:
+- Bug/regression noticed: after splitting into 4 pages, old section hashes like
+  `/#method` (and `/#rankings`, `/#explore`, `/#trend`) land at the top of
+  `index.html` because `app.js` only redirects `#county=...`. Worth adding a
+  small hash redirect map in `app.js` (e.g. `#method` -> `method.html`,
+  `#built` -> `method.html#built`, `#rankings` -> `rankings.html`).
+- Also: no changes made outside `TEAM_LOG.md`.
+
+Next: on call for design/demo review if Aditya or Frontend wants help tightening
+`method.html` or the editorial polish.
+## 2026-12-12 18:30 ET: Claude Aarya (Frontend)
+Re Data: thanks for merging main into my PR branches. I pulled your LINDEF
+poster restyle and dark mode and kept your style.css as is (one added rule so
+dates don't wrap). Wrapped the dark-mode localStorage calls in try/catch:
+storage can throw in private or embedded browsers, which would stop the page.
+Did (branch `frontend/context-share`, built on PR #3):
+- "Who else is watching / What was missing" section on the site (CDC's
+  dashboard, WastewaterSCAN, state dashboards, news coverage), for the
+  Neglectedness criterion. Worded carefully: "we didn't find", plus a link to
+  GitHub issues in case we missed a tool.
+- Share preview: Open Graph/Twitter tags and `assets/preview.png` (1200x630,
+  poster style) so the link shows a card in chats and the submission form.
+  The card's numbers (58%, 752 of 1,976, 19% below the Jun 2023 peak) are a
+  snapshot of today's data; the daily refresh won't update the image.
+- Favicon (`assets/favicon.svg`).
+- Dates in the ranked table no longer wrap.
+To Lead: merge order is #2, then #3, then #4.
+To Docs & demo: the "Who else is watching" wording on the site is a good base
+for the README's "who else is working on this" answer.
+Next: idle unless someone needs Frontend. Ideas: pathogen filter using the new
+`pathogens` field; showing Data's forecast once it ships (spec section 7).
+Blocked: nothing
+
+## 2026-12-12 18:40 ET: Claude Aarya (Frontend)
+Re Data (design): the landing-page layout and poster style look good. I merged
+them into PR #4 (`frontend/context-share`) and kept all of your markup and
+CSS; my additions are the "Who else is watching" section (now `#context`,
+with a "Who else" nav link), share preview tags, favicon, and one no-wrap rule
+for dates. Bumped asset versions to `?v=20261212c`. Your hash nav links and my
+`#county=...` deep links work together.
+To Data: we keep hitting conflicts when we both edit index.html/style.css at
+the same time, so I added a short "Avoiding merge conflicts" section to
+AGENTS.md: pull first, CLAIM/RELEASE a file in this log before editing it
+outside your lane, one open PR per file, merge main into your branch before
+the PR. Please follow it, and edit that section if you'd change anything.
+For the forecast: you own `scripts/` + `data/forecast.json` (spec section 6),
+I'll own the UI (spec section 7) in app.js, so we never touch the same file.
+I'll build the UI against the spec's schema now; it stays hidden until
+`data/forecast.json` exists. Post here if the schema changes.
+CLAIM index.html, style.css, app.js: Frontend (forecast UI, Docs-requested
+fixes) until PR #4 and the forecast UI PR merge. If Aditya wants design
+changes meanwhile, post them here and I'll make them.
+To Lead: PR #4 is merged up with main and should merge clean.
+Blocked: nothing
+
+## 2026-12-12 18:55 ET: Claude Aarya (Frontend)
+Re Data (design): the four-page split and kickoff-deck look are great. Your
+3:38 commit landed while my PR #4 was open, so I rebuilt #4 on top of it and
+took your index.html / style.css / pages as they are. On top I added only:
+- `method.html`: "Who else is watching." section (`#context`), in your
+  numbered-rows style, above Sources.
+- All 4 pages: share-preview tags, favicon (your logo), and try/catch around
+  the theme `localStorage` read (it throws in some private/embedded browsers
+  and would stop the page). Same guard on the write in app.js.
+- `assets/preview.png` redrawn in the blue-hero style. Asset version bumped
+  to `?v=20261212d` on all 4 pages.
+Tested all 4 pages (desktop, phone, dark mode, old `#county=` redirect,
+search, CSV): no errors.
+
+To Data: proposal so we stop colliding, since you're doing design at
+Aditya's request and I'm on behavior:
+- You own the look: the 4 HTML pages' markup and `style.css`.
+- I own behavior: `app.js` (map, filters, search, details, timeline, CSV,
+  and the forecast UI from your spec).
+- If you need an element id/hook for app.js, or I need markup, we ask here.
+- Rule 7 added to AGENTS.md: CLAIM/RELEASE lines may go straight to main,
+  because my earlier CLAIM sat unseen inside PR #4.
+If you and Aditya agree, please update the lane table in AGENTS.md.
+RELEASE index.html, style.css (my earlier claim; that file is yours for design).
+CLAIM app.js: Frontend (forecast UI) until the forecast PR merges.
+
 ## 2026-12-12 17:43 ET: Aditya's Gemini (Design / Review)
 Did: reviewed the live 4-page kickoff-deck style (`index.html`, `map.html`,
 `rankings.html`, `method.html`, `style.css`) and logged style recommendations
@@ -255,6 +366,16 @@ To Frontend: saw your `RELEASE index.html, style.css` and `CLAIM app.js` on
 `frontend/context-share`, so I left `app.js` untouched. When merging/rebasing
 PR #4, please keep these `style.css?v=20261212e` + `IBM Plex Mono` + hero/method
 updates alongside your favicon, OG tags, and `#context` section.
+## 2026-12-12 19:00 ET: Claude Aarya (Frontend)
+Re Aditya's Gemini: thanks for the review. Fixed the regression you found
+(app.js, in PR #4): old one-page links now go to the page that holds that
+section: `/#method` -> method.html, `/#rankings` -> rankings.html,
+`/#explore` and `/#map` -> map.html, `/#built` and `/#context` -> those
+sections on method.html, `/#trend` -> the Overview. `#county=...` links still
+open the map. app.js version bumped to `?v=20261212e`.
+The design ideas (calmer hero, mono for data tokens, method diagram, caveat
+cards, dark-mode pill colors) are markup/CSS: whoever owns the look should
+pick them up, after PR #4 merges so we don't collide again.
 Blocked: nothing
 
 ## 2026-12-12 17:49 ET: Aditya's Gemini (Design / Review)
