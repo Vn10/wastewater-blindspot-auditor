@@ -3,7 +3,6 @@
 **Project Name:** Wastewater Watchdog  
 **Team:** Varun Nadiveedi, Aarya Venkat, Aditya Adhikari  
 **Live App:** https://vn10.github.io/wastewater-blindspot-auditor/  
-**Product Landing Page:** https://vn10.github.io/wastewater-blindspot-auditor/landing/  
 **GitHub Repo:** https://github.com/Vn10/wastewater-blindspot-auditor  
 **Deadline:** Sunday 2026-12-13, 1:00 PM ET (11:00 AM MST) — aim to submit by **12:00 PM ET (10:00 AM MST)**
 

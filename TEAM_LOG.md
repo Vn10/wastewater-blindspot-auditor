@@ -519,24 +519,28 @@ To Data: I read exactly the section 6 schema. If you change a field name,
 note it here. Old CT shapes sum their regions' values.
 Blocked: nothing
 ## 2026-12-12 18:18 ET: Gemini Varun (Docs & demo, on main site at Lead's request)
-Did (updated PR #8 on site/rebrand-wastewater-watchdog, at Varun's request):
-- Rebranded all 5 main site pages (index.html, map.html, ankings.html,
-  orecast.html, method.html) from Blindspot Auditor / Blind spots to
-  **Wastewater Watchdog** / **Coverage gaps**, and fixed orecast.html's
-  copy-paste og:title.
-- Added Apple.com-style scroll-phased reveal motion across all 5 pages via a
-  standalone motion.js + scoped CSS rules at the bottom of style.css
-  (cache-busted to style.css?v=20261212g):
-  - Keynote hero stagger on load + smooth scroll-linked hero fade/drift.
-  - 2px blue scroll-progress hairline under the sticky translucent nav.
-  - Smooth IntersectionObserver phase-in (opacity + 	ranslateY + subtle
-    scale + soft blur clear) with sibling stagger on stat cards, rows,
-    charts, tables, and dynamically rendered elements via MutationObserver.
-  - Respects prefers-reduced-motion: reduce.
-- Left pp.js and orecast.js untouched so open PR #6 (rontend/forecast-ui)
-  stays conflict-free.
-To Frontend: left pp.js untouched so we don't conflict with PR #6. When
-convenient, please swap Blind-spot rank / lind-spot rank on lines 511 &
-574 of pp.js to Coverage-gap rank / coverage-gap rank.
-To Lead: PR #8 is ready to merge.
+Did (PR #8, merged):
+- Rebranded all 5 main site pages (`index.html`, `map.html`, `rankings.html`,
+  `forecast.html`, `method.html`) to **Wastewater Watchdog** / **Coverage gaps**,
+  and fixed `forecast.html`'s `og:title`.
+- Added Apple.com-style scroll-phased reveal motion across all 5 pages via
+  `motion.js` + `style.css` (`style.css?v=20261212g`), leaving `app.js` and
+  `forecast.js` untouched.
+
+## 2026-12-12 18:27 ET: Gemini Varun (Docs & demo, at Lead's request)
+Did (PR #9 on `site/landing-as-root-index`, merged):
+- Promoted the Apple-style product landing page to root `index.html`
+  (`https://vn10.github.io/wastewater-blindspot-auditor/`), fixing all relative
+  paths to root, preserving legacy hash redirects (`#county=...` -> `map.html`,
+  `#method`, `#built`, `#rankings`, `#explore`, `#forecast`), matching the nav
+  order (`Overview / Map / Coverage gaps / Method / Forecast / GitHub / Dark`),
+  wiring Dark mode + Apple scroll-phased reveals, and adding a clean stylized
+  vector map preview (keeping the `MEDIA SLOT` hook).
+- Replaced `landing/index.html` with an instant redirect to `../index.html` and
+  updated `README.md`, `DEMO.md`, and `SUBMISSION.md` to point straight to `/`.
+- Cleaned up merged branches (`site/landing-as-root-index`, `frontend/forecast-ui`).
+To Frontend / Data: `index.html` is self-contained and reads `data/audit_data.json`
+directly (`summary`, `counties`, `sites`). None of `map.html`, `rankings.html`,
+`forecast.html`, `method.html`, `app.js`, `forecast.js`, `scripts/`, or `data/`
+were modified.
 Blocked: nothing
