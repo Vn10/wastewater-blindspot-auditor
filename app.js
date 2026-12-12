@@ -70,13 +70,21 @@ async function init() {
   setSelect("f-dark", data.method.dark_days);
 
   fillStateFilter();
+  fillSearch();
   renderStatic();
+  renderTimeline();
   drawMap(us);
+  const startCounty = readHash();
   for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark"]) {
     $(id).addEventListener("change", update);
   }
   $("export").addEventListener("click", exportCsv);
+  $("f-search").addEventListener("change", onSearch);
+  $("f-search").addEventListener("keydown", (e) => { if (e.key === "Enter") onSearch(); });
+  $("d-close").addEventListener("click", closeDetails);
+  $("d-share").addEventListener("click", copyLink);
   update();
+  if (startCounty && (shapeRecord(startCounty))) openCounty(startCounty, { scroll: true });
 }
 
 async function fetchJson(url) {
@@ -196,6 +204,8 @@ function update() {
   renderBreakdown();
   paintMap();
   renderTable();
+  if (state.selected) renderDetails();
+  writeHash();
 }
 
 // Record to show for a map shape: the county itself, or a combination of the
@@ -334,6 +344,69 @@ function fillStateFilter() {
   for (const n of names) sel.add(new Option(n, n));
 }
 
+/* ---------------- "After the headlines" timeline ---------------- */
+
+function monthlyReporting() {
+  // Count each site in every month from its first to its last report.
+  // Stop at the last complete month before the newest CDC date, because the
+  // current month is still filling in.
+  const ref = state.data.summary.reference_date;
+  const end = new Date(`${ref.slice(0, 7)}-01T00:00:00Z`);
+  end.setUTCMonth(end.getUTCMonth() - 1);
+  const firsts = state.data.sites.map((s) => s.first_date).filter(Boolean).sort();
+  if (!firsts.length) return [];
+  const start = new Date(`${firsts[0].slice(0, 7)}-01T00:00:00Z`);
+  const key = (d) => d.toISOString().slice(0, 7);
+  const months = [];
+  for (const d = new Date(start); d <= end; d.setUTCMonth(d.getUTCMonth() + 1)) months.push(key(d));
+  const counts = Object.fromEntries(months.map((m) => [m, 0]));
+  for (const s of state.data.sites) {
+    if (!s.first_date) continue;
+    const a = s.first_date.slice(0, 7), b = s.last_date.slice(0, 7);
+    for (const m of months) if (m >= a && m <= b) counts[m] += 1;
+  }
+  return months.map((m) => ({ month: m, date: new Date(`${m}-01T00:00:00Z`), n: counts[m] }));
+}
+
+function renderTimeline() {
+  const series = monthlyReporting();
+  const svg = d3.select("#timeline");
+  if (series.length < 2) { $("timeline-note").textContent = "Not enough history to chart."; return; }
+  const W = 960, H = 260, m = { top: 28, right: 24, bottom: 28, left: 48 };
+  const x = d3.scaleUtc().domain(d3.extent(series, (d) => d.date)).range([m.left, W - m.right]);
+  const y = d3.scaleLinear().domain([0, d3.max(series, (d) => d.n) * 1.15]).nice().range([H - m.bottom, m.top]);
+
+  svg.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.left - m.right)).tickFormat(""));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`)
+    .call(d3.axisBottom(x).ticks(d3.utcYear.every(1)).tickFormat(d3.utcFormat("%Y")));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format(",")));
+
+  svg.append("path").datum(series).attr("class", "area")
+    .attr("d", d3.area().x((d) => x(d.date)).y0(y(0)).y1((d) => y(d.n)));
+  svg.append("path").datum(series).attr("class", "line")
+    .attr("d", d3.line().x((d) => x(d.date)).y((d) => y(d.n)));
+
+  const peak = series.reduce((a, b) => (b.n > a.n ? b : a));
+  const last = series[series.length - 1];
+  const label = d3.utcFormat("%b %Y");
+  const mark = (d, color, title, anchor, dy) => {
+    svg.append("circle").attr("class", "marker").attr("cx", x(d.date)).attr("cy", y(d.n)).attr("r", 5).attr("stroke", color);
+    svg.append("text").attr("class", "ann").attr("x", x(d.date)).attr("y", y(d.n) + dy).attr("text-anchor", anchor)
+      .text(`${title}: ${fmt(d.n)} sites`);
+    svg.append("text").attr("class", "ann-sub").attr("x", x(d.date)).attr("y", y(d.n) + dy + 15).attr("text-anchor", anchor)
+      .text(label(d.date));
+  };
+  mark(peak, "var(--active)", "Peak", "middle", -26);
+  mark(last, "var(--dark)", "Latest full month", "end", -26);
+
+  const drop = peak.n ? Math.round((100 * (peak.n - last.n)) / peak.n) : 0;
+  $("timeline-note").textContent = drop > 0
+    ? `${fmt(peak.n - last.n)} fewer sites reporting in ${label(last.date)} than at the peak in ${label(peak.date)} (${drop}% down).`
+    : `Sites reporting in ${label(last.date)}: ${fmt(last.n)}.`;
+}
+
 /* ---------------- Map ---------------- */
 
 let gCounties, gAirports, path;
@@ -351,7 +424,10 @@ function drawMap(us) {
     .attr("d", path)
     .on("mousemove", (event, d) => showTip(event, d.id))
     .on("mouseleave", hideTip)
-    .on("click", (event, d) => { select(d.id); showTip(event, d.id); });
+    .on("click", (event, d) => {
+      if (state.selected === d.id) closeDetails();
+      else { openCounty(d.id); showTip(event, d.id); }
+    });
 
   svg.append("path")
     .attr("class", "states")
@@ -428,12 +504,140 @@ function showTip(event, fips) {
 
 function hideTip() { $("tooltip").hidden = true; }
 
-function select(fips) {
-  state.selected = state.selected === fips ? null : fips;
+/* ---------------- County details, search, shareable links ---------------- */
+
+function highlightSelection() {
   paintMap();
   const sel = new Set([state.selected, ...(SHAPE_TO_DATA[state.selected] || [])]);
   document.querySelectorAll("#ranked tbody tr").forEach((tr) =>
     tr.classList.toggle("selected", sel.has(tr.dataset.fips)));
+}
+
+function openCounty(fips, { scroll = false } = {}) {
+  if (!shapeRecord(fips)) return;
+  state.selected = fips;
+  highlightSelection();
+  renderDetails();
+  writeHash();
+  if (scroll) $("map").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeDetails() {
+  state.selected = null;
+  $("details").hidden = true;
+  hideTip();
+  highlightSelection();
+  writeHash();
+}
+
+function sitesFor(fips) {
+  const codes = state.results[fips] ? [fips] : SHAPE_TO_DATA[fips] || [];
+  const seen = new Set();
+  const out = [];
+  for (const f of codes) for (const s of state.countySites[f] || []) {
+    if (!seen.has(s.site_id)) { seen.add(s.site_id); out.push(s); }
+  }
+  return out.sort((a, b) => (a.last_date < b.last_date ? 1 : -1));
+}
+
+function renderDetails() {
+  const c = shapeRecord(state.selected);
+  if (!c) return closeDetails();
+  const sites = sitesFor(state.selected);
+  $("details").hidden = false;
+  $("d-title").innerHTML = `${escapeHtml(c.name)} <span class="pill ${c.status}">${STATUS[c.status].label}</span>`;
+  const bits = [
+    `${fmt(c.population)} people`,
+    `${pct(c.coverage)} covered by active sites`,
+    `${fmt(c.uncovered)} not covered`,
+  ];
+  if (c.rank && isFinite(c.rank)) bits.push(`blind-spot rank #${fmt(c.rank)}`);
+  if (c.airports.length) bits.push(`airports: ${c.airports.join(", ")}`);
+  $("d-sub").textContent = bits.join(" · ");
+
+  const tbody = document.querySelector("#d-sites tbody");
+  tbody.className = "static";
+  tbody.innerHTML = sites.length
+    ? sites.map((s) => `
+      <tr>
+        <td>${escapeHtml(s.site_id)}${s.sample_location === "upstream" ? ' <span class="note">(upstream)</span>' : ""}</td>
+        <td>${escapeHtml(SOURCE_LABELS[s.source] || s.source || "–")}</td>
+        <td>${escapeHtml((s.pathogens || []).join(", ") || "–")}</td>
+        <td><span class="pill ${s._status}">${STATUS[s._status].label}</span></td>
+        <td class="num">${s.population_served ? fmt(s.population_served) : "–"}</td>
+        <td>${escapeHtml(s.first_date || "–")}</td>
+        <td>${escapeHtml(s.last_date)}</td>
+        <td class="num">${fmt(s.days_since_report)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="8">No CDC wastewater site has ever reported from here.</td></tr>`;
+
+  const notes = [];
+  if (!sites.length) notes.push("It may still be covered by local or private testing that doesn't report to CDC.");
+  if (sites.some((s) => s.county_fips.length > 1)) notes.push("Some sites serve several counties; their population is split by county size.");
+  if (sites.some((s) => s.sample_location === "upstream")) notes.push("Upstream samples (inside the sewer network) don't add to the population count, to avoid counting people twice.");
+  if (c.shapeNote) notes.push(`Map outline predates 2022; figures are for ${c.parts.map((p) => p.name.split(", ")[0]).join(" and ")}.`);
+  $("d-note").textContent = notes.join(" ");
+}
+
+function fillSearch() {
+  const names = Object.values(state.data.counties).map((c) => c.name).sort();
+  $("county-list").innerHTML = names.map((n) => `<option value="${escapeHtml(n)}">`).join("");
+}
+
+function onSearch() {
+  const q = $("f-search").value.trim().toLowerCase();
+  if (!q) return;
+  const all = Object.values(state.data.counties);
+  const hit = all.find((c) => c.name.toLowerCase() === q)
+    || all.find((c) => c.name.toLowerCase().startsWith(q))
+    || all.find((c) => c.name.toLowerCase().includes(q));
+  if (hit) {
+    openCounty(hit.fips, { scroll: true });
+  } else {
+    $("f-search").setCustomValidity("No county matches that name");
+    $("f-search").reportValidity();
+    setTimeout(() => $("f-search").setCustomValidity(""), 1500);
+  }
+}
+
+const HASH_KEYS = { state: "f-state", status: "f-status", stale: "f-stale", dark: "f-dark" };
+
+function writeHash() {
+  const p = new URLSearchParams();
+  if (state.selected) p.set("county", state.selected);
+  for (const [k, id] of Object.entries(HASH_KEYS)) {
+    const v = $(id).value;
+    const def = k === "stale" ? String(state.data.method.stale_days) : k === "dark" ? String(state.data.method.dark_days) : "";
+    if (v && v !== def) p.set(k, v);
+  }
+  if ($("f-noactive").checked) p.set("noactive", "1");
+  if ($("f-airport").checked) p.set("airport", "1");
+  const hash = p.toString();
+  history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search);
+}
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  for (const [k, id] of Object.entries(HASH_KEYS)) {
+    if (p.has(k)) {
+      if (k === "stale" || k === "dark") setSelect(id, p.get(k));
+      else if ([...$(id).options].some((o) => o.value === p.get(k))) $(id).value = p.get(k);
+    }
+  }
+  $("f-noactive").checked = p.get("noactive") === "1";
+  $("f-airport").checked = p.get("airport") === "1";
+  return p.get("county");
+}
+
+async function copyLink() {
+  const btn = $("d-share");
+  try {
+    await navigator.clipboard.writeText(location.href);
+    btn.textContent = "Link copied";
+  } catch {
+    window.prompt("Copy this link:", location.href);
+  }
+  setTimeout(() => (btn.textContent = "Copy link"), 1800);
 }
 
 /* ---------------- Table + export ---------------- */
@@ -458,10 +662,7 @@ function renderTable() {
       <td>${c.airports.join(", ")}</td>
     </tr>`).join("");
   tbody.querySelectorAll("tr").forEach((tr) =>
-    tr.addEventListener("click", () => {
-      select(tr.dataset.fips);
-      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
-    }));
+    tr.addEventListener("click", () => openCounty(tr.dataset.fips, { scroll: true })));
   $("table-count").textContent = rows.length > TABLE_ROWS
     ? `Showing the top ${TABLE_ROWS} of ${fmt(rows.length)} counties. Download the CSV for all of them.`
     : `${fmt(rows.length)} counties match.`;
