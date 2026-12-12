@@ -10,7 +10,7 @@ In accordance with the hackathon rules, here is a transparent account of how our
   - Implementing and validating the two-week WVAL random-forest forecast (`scripts/forecast_spread.py`, `forecast.html`, `forecast.js`, `scripts/test_forecast_spread.py`).
 - **Gemini (Google)** — used as a documentation, verification, and presentation assistant for:
   - Cross-checking headline metrics against `data/audit_data.json` and `data/blind_spots.csv` (for example, verifying Harris County's exact monthly drop-off counts: 50 in May 2026 + 13 in August 2026).
-  - Drafting `README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`, and the presentation deck (`slides/`), and collaborating on `landing/index.html`.
+  - Drafting `README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`, and the presentation deck (`slides/`), and building the root product landing page (`index.html`).
 
 ## What the human team owned
 

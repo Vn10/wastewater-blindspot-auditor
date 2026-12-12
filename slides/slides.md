@@ -1,6 +1,6 @@
 # Wastewater Watchdog — Slide Deck (Markdown + Speaker Notes)
 
-> Tip: Open `slides/index.html` (or `https://vn10.github.io/wastewater-blindspot-auditor/slides/`) in any browser to present directly: Arrow keys / Space to advance, `N` for speaker notes, `T` for the built-in `1:50` rehearsal countdown timer (`R` to reset), `G` for slide jumper, `D` for dark mode, `Ctrl+P` / `Cmd+P` to export PDF.
+> Tip: Open `slides/index.html` (or https://vn10.github.io/wastewater-blindspot-auditor/slides/) in any browser to present directly: Arrow keys / Space to advance, `N` for speaker notes, `T` for the built-in `1:50` rehearsal countdown timer (`R` to reset), `G` for slide jumper, `D` for dark mode, `Ctrl+P` / `Cmd+P` to export PDF.
 
 ---
 
@@ -99,11 +99,11 @@ Spotlight Houston (#1) and Florida's FLL/TPA (#3 and #5), then click straight in
 4. **Static Web App (GitHub Pages):** Overview (`index.html`), Map (`map.html`), Coverage Gaps & CSV (`rankings.html`), Two-Week Forecast (`forecast.html`), Method (`method.html`) + Dark mode.
 
 **Live demo links:**
-- Overview: `https://vn10.github.io/wastewater-blindspot-auditor/`
-- Houston on Map: `https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201`
-- Coverage Gaps & CSV: `https://vn10.github.io/wastewater-blindspot-auditor/rankings.html`
-- Two-Week Forecast: `https://vn10.github.io/wastewater-blindspot-auditor/forecast.html`
-- Method: `https://vn10.github.io/wastewater-blindspot-auditor/method.html`
+- Overview: https://vn10.github.io/wastewater-blindspot-auditor/
+- Houston on Map: https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201
+- Coverage Gaps & CSV: https://vn10.github.io/wastewater-blindspot-auditor/rankings.html
+- Two-Week Forecast: https://vn10.github.io/wastewater-blindspot-auditor/forecast.html
+- Method: https://vn10.github.io/wastewater-blindspot-auditor/method.html
 
 **Speaker Notes (1:25–1:35):**
 Show the $0/month architecture and click straight into the live app.
@@ -120,7 +120,7 @@ Show the $0/month architecture and click straight into the live app.
 **Built to last after today**
 - **Always on:** Daily GitHub Action catches the next county the moment it goes quiet.
 - **2-week WVAL forecast (`forecast.html`):** Beats naive baseline by 6% on tested counties (76% direction accuracy) and honestly flags where neighbor estimates aren't clearly better.
-- **Live Site:** `https://vn10.github.io/wastewater-blindspot-auditor/`
+- **Live Site:** https://vn10.github.io/wastewater-blindspot-auditor/
 - **Team:** Varun Nadiveedi · Aarya Venkat · Aditya Adhikari
 
 **Speaker Notes (1:35–1:50):**
