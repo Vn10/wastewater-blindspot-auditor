@@ -13,6 +13,7 @@
 [Houston (#1 Blind Spot)](https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201) ·
 [Ranked Blind Spots & CSV](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html) ·
 [Method & Caveats](https://vn10.github.io/wastewater-blindspot-auditor/method.html) ·
+[Forecast](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html) ·
 [Slide Deck](https://vn10.github.io/wastewater-blindspot-auditor/slides/)
 
 Built in 24 hours for the **Blind Spot Hackathon** (Dec 12–13, 2026) by **Varun Nadiveedi**, **Aarya Venkat**, and **Aditya Adhikari**.
@@ -88,13 +89,14 @@ Ranked by `uncovered population × 2` for counties with a major passenger airpor
 
 ## Site pages & features
 
-Blindspot Auditor is a **zero-build static 4-page web app** (responsive on desktop and phone, with a persistent **Dark mode** toggle):
+Blindspot Auditor is a **zero-build static 5-page web app** (responsive on desktop and phone, with a persistent **Dark mode** toggle):
 
 1. **[Overview (`index.html`)](https://vn10.github.io/wastewater-blindspot-auditor/):** Plain-language headline stat tiles ("In figures.") and the **"After the headlines."** monthly reporting timeline (2020–Nov 2026).
 2. **[Map (`map.html`)](https://vn10.github.io/wastewater-blindspot-auditor/map.html):** Interactive D3 + `us-atlas` county map with all 51 major passenger airport hubs marked (red ring = zero active monitoring), autocomplete **Find a county** search, live **Stale after** (default 30d) and **Gone dark after** (default 60d) thresholds, state/status/airport filters, per-county **Details panel** (every site's program, status, pathogens, population served, first/last report, days silent), and shareable deep links (`map.html#county=48201`, with automatic redirect from legacy `/#county=48201` links) + **Copy link** button. Cleanly handles post-2022 Connecticut planning regions and Alaska Chugach/Copper River crosswalks (zero grey counties).
 3. **[Blind spots (`rankings.html`)](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html):** Ranked blind-spot table with filters, **Who stopped reporting** (by program), **When they went dark** (by last-report year), and a one-click **Download CSV** button exporting the exact filtered view nationwide or per state.
 4. **[Method (`method.html`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html):** Step-by-step audit method, explicit **"What this can't see."** caveats, clickable federal data citations, and our **[How we built it (`#built`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html#built)** AI-use disclosure.
-5. **Permanent Daily Watchdog (`.github/workflows/refresh-data.yml`):** Runs every day at `11:17 UTC` (and on manual workflow dispatch) to pull fresh CDC data and commit updated `data/audit_data.json` + `data/blind_spots.csv` automatically at $0/month.
+5. **[Forecast (`forecast.html`)](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html):** "Where it's spreading." A random-forest forecast of each county's wastewater virus level **two weeks ahead** for COVID-19, influenza A and RSV, including **estimates for counties with no testing** (from counties within 250 km). Shows predicted level or rising/falling on a map, the biggest expected rises, untested counties likely to be high, and the model's out-of-sample scores with bootstrap 95% confidence intervals. See [Forecast model](#forecast-model).
+6. **Permanent Daily Watchdog (`.github/workflows/refresh-data.yml`):** Runs every day at `11:17 UTC` (and on manual workflow dispatch) to pull fresh CDC data and commit updated `data/audit_data.json` + `data/blind_spots.csv` (and the forecast, `data/spread.json`) automatically at $0/month.
 
 ---
 
@@ -144,6 +146,16 @@ Outputs:
 cd scripts && python3 test_build_sites.py
 ```
 
+### 4. Run the forecast (optional)
+
+Needs `numpy` and `scikit-learn`; takes about 2 minutes on a laptop. Run the pipeline first.
+
+```bash
+pip install -r scripts/requirements-forecast.txt
+python3 scripts/forecast_spread.py            # writes data/spread.json
+cd scripts && python3 test_forecast_spread.py # self-check
+```
+
 ---
 
 ## Methodology & data sources
@@ -162,6 +174,23 @@ Days since last report are measured from the **newest sample date anywhere in th
 ```text
 risk_score = uncovered_population × (2 if county has a major airport hub else 1)
 ```
+
+### Forecast model
+
+`scripts/forecast_spread.py` predicts each county's CDC **Wastewater Viral Activity Level** (WVAL, dataset [`atcp-73re`](https://data.cdc.gov/d/atcp-73re), weekly since 2022 at ~1,800 sites) **two weeks ahead** for COVID-19, influenza A and RSV, with two random forests:
+
+- **Counties with testing:** the county's own last four weeks, plus the population-weighted levels and trends of counties within 250 km, its state and the nation, and the season.
+- **Counties without testing:** the same, minus anything from the county itself.
+
+**Validation, on weeks it never trained on** (trained on target weeks before 2025-07-01, tested 2025-07-01 to 2026-12-05). 95% confidence intervals come from a **cluster bootstrap**: resample whole counties 1,000 times and recompute each score.
+
+| Model | Compared with | Result | 95% CI | Clearly better? |
+|---|---|---|---|---|
+| Counties with testing | "same level as this week" | error 6.0% smaller | 5.2% to 6.7% | Yes, a small but real margin |
+| Counties with testing | (direction of change) | rising/falling right 75.9% | 75.6% to 76.3% | |
+| Counties without testing (held-out counties, own data hidden) | average of counties within 250 km | error 1.8% smaller | −0.1% to 3.6% | **No:** about as good as the neighbor average |
+
+We report the second result as it is: for untested counties, the model's estimate is no clearly better than averaging the neighbors. Ranges shown on the site are 90% intervals from test-period errors (split-conformal). The forecast is of wastewater virus levels, not cases or hospital use.
 
 ### Public data sources
 
@@ -192,7 +221,9 @@ An audit tool should be explicit about its own blind spots:
 
 ## Roadmap
 
-- **90-day "which active sites go dark next" forecast (`docs/forecast-spec.md`):** Planned stretch-goal model predicting which *currently active* sites are most likely to go silent in the next 90 days—using reporting-rhythm decay, state/contractor churn, strict time-split validation, and a rule that ML only ships if it beats simple baselines on PR-AUC by ≥0.05.
+- **Shipped instead:** the two-week spread forecast above, which answers "where is it spreading, including where nobody is testing?"
+- **90-day "which active sites go dark next" model (`docs/forecast-spec.md`):** Specced, not built. It would flag active sites likely to go silent, with the same time-split validation and a rule that ML ships only if it beats simple baselines.
+- **Better untested-county estimates:** add travel links (airports, commuting) to the neighbors-only model, which doesn't yet beat a simple neighbor average.
 
 ---
 
@@ -204,17 +235,22 @@ An audit tool should be explicit about its own blind spots:
 ├── map.html                          # Interactive county map, search, filters, site details
 ├── rankings.html                     # Ranked blind spots, program/year breakdowns, CSV export
 ├── method.html                       # Methodology, caveats, citations, AI-use disclosure (#built)
+├── forecast.html / forecast.js       # Two-week county virus forecast page
 ├── app.js                            # Shared page logic, live threshold recomputation, dark mode
 ├── style.css                         # Kickoff-deck visual language + dark mode tokens
 ├── scripts/
 │   ├── fetch_cdc_data.py             # Zero-dependency Python CDC + Census + airport pipeline
-│   └── test_build_sites.py           # Pipeline unit & repeatability self-checks
+│   ├── test_build_sites.py           # Pipeline unit & repeatability self-checks
+│   ├── forecast_spread.py            # Random-forest two-week spread forecast + bootstrap validation
+│   ├── test_forecast_spread.py       # Forecast feature/target self-check
+│   └── requirements-forecast.txt     # numpy + scikit-learn (forecast only)
 ├── data/
 │   ├── audit_data.json               # Generated county + site dataset for the web app
 │   ├── blind_spots.csv               # Generated nationwide ranked blind-spot export
-│   └── major_airports.json           # 51 FAA large/medium hubs mapped to county FIPS
+│   ├── major_airports.json           # 51 FAA large/medium hubs mapped to county FIPS
+│   └── spread.json                   # Generated two-week forecast + validation scores
 ├── docs/
-│   └── forecast-spec.md              # Stretch-goal spec: 90-day "which sites go dark next" model
+│   └── forecast-spec.md              # Spec for the (unbuilt) 90-day "which sites go dark next" model
 ├── .github/workflows/
 │   └── refresh-data.yml              # Daily automated data refresh ("permanent watchdog")
 ├── DEMO.md                           # Timed 2-minute judge script, bookmarks & Q&A cheat sheet
