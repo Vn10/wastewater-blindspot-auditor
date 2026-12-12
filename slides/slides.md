@@ -96,11 +96,13 @@ Spotlight Houston (#1) and Florida's FLL/TPA (#3 and #5), then click straight in
 1. **Public Federal Data:** 6 CDC NWSS datasets + Census 2025 population CSV + 51 FAA CY2025 airport hubs.
 2. **Stdlib Pipeline (`scripts/fetch_cdc_data.py`):** Python 3.8+ standard library only; handles reporting lag, max sewershed size, and CT/AK 2022 FIPS crosswalks.
 3. **Daily Watchdog (`.github/workflows/refresh-data.yml`):** Runs daily at 11:17 UTC and commits fresh JSON + CSV + forecast updates automatically.
-4. **Static Web App (GitHub Pages):** Overview (`index.html`), Map (`map.html`), Coverage Gaps & CSV (`rankings.html`), Two-Week Forecast (`forecast.html`), Method (`method.html`) + Dark mode.
+4. **Static Web App (GitHub Pages):** Overview (`index.html`), Map + 6-Pathogen Selector (`map.html`), Coverage Gaps & CSV (`rankings.html`), Budget Planner (`budget.html`), Two-Week Forecast (`forecast.html`), Method (`method.html`) + Dark mode.
 
 **Live demo links:**
 - Overview: https://vn10.github.io/wastewater-blindspot-auditor/
 - Houston on Map: https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201
+- H5 Bird Flu Map: https://vn10.github.io/wastewater-blindspot-auditor/map.html#pathogen=H5+bird+flu
+- Budget Planner (10-site revive): https://vn10.github.io/wastewater-blindspot-auditor/budget.html#sites=10&mode=revive
 - Coverage Gaps & CSV: https://vn10.github.io/wastewater-blindspot-auditor/rankings.html
 - Two-Week Forecast: https://vn10.github.io/wastewater-blindspot-auditor/forecast.html
 - Method: https://vn10.github.io/wastewater-blindspot-auditor/method.html
