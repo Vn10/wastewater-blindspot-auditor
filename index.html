@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261212f">
+  <link rel="stylesheet" href="style.css?v=20261212g">
 </head>
 <body>
   <nav class="nav" aria-label="Site">
@@ -35,7 +35,7 @@
       <div class="nav-links">
         <a href="index.html" aria-current="page">Overview</a>
         <a href="map.html">Map</a>
-        <a href="rankings.html">Blind spots</a>
+        <a href="rankings.html">Coverage gaps</a>
         <a href="method.html">Method</a>
         <a href="forecast.html">Forecast</a>
         <a href="https://github.com/Vn10/wastewater-blindspot-auditor" class="ext">GitHub</a>
@@ -53,7 +53,7 @@
         where coverage holds, where it lapsed, and where it never existed.</p>
       <div class="cta">
         <a class="btn primary" href="map.html">Open the map</a>
-        <a class="btn ghost" href="rankings.html">See the blind spots</a>
+        <a class="btn ghost" href="rankings.html">See coverage gaps</a>
       </div>
       <p class="asof" id="asof">Loading data…</p>
     </div>
@@ -77,7 +77,7 @@
       <h2>Explore.</h2>
       <ol class="rows">
         <li><a href="map.html"><span class="num">01</span><span class="t">The map.</span><span class="d">Every county, by the status of its testing. Click one to see its sites.</span></a></li>
-        <li><a href="rankings.html"><span class="num">02</span><span class="t">Blind spots.</span><span class="d">Counties ranked by people without active coverage. Download the list.</span></a></li>
+        <li><a href="rankings.html"><span class="num">02</span><span class="t">Coverage gaps.</span><span class="d">Counties ranked by people without active coverage. Download the list.</span></a></li>
         <li><a href="method.html"><span class="num">03</span><span class="t">Method.</span><span class="d">How the audit works, its limits, and its sources.</span></a></li>
       </ol>
     </section>
@@ -86,11 +86,12 @@
   <footer class="foot">
     <div class="wrap foot-inner">
       <span class="brand small"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="var(--orange)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><span>Wastewater Watchdog</span></span>
-      <span>Built for the Blind Spot hackathon, 12–13 December 2026. Public CDC and Census data only.
+      <span>Built 12–13 December 2026. Public CDC and Census data only.
         <a href="method.html#built">How we built it</a>.</span>
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-  <script src="app.js?v=20261212g"></script>
+  <script src="app.js?v=20261212f"></script>
+  <script src="motion.js?v=20261212a" defer></script>
 </body>
 </html>
