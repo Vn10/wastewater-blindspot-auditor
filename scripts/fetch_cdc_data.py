@@ -49,16 +49,20 @@ CENSUS_URLS = [
 ]
 
 # Possible column names in the CDC dataset, in order of preference.
+# Checked against "CDC Wastewater Data for SARS-CoV-2" (j9g8-acpt) on 12 Dec 2026:
+# site, state_territory, source, county_fips, counties_served,
+# population_served, sample_collect_date, sample_location (wwtp / upstream).
 # The script picks whichever ones the dataset actually has.
 CANDIDATES = {
-    "site": ["key_plot_id", "wwtp_id", "sewershed_id"],
+    "site": ["site", "key_plot_id", "wwtp_id", "sewershed_id"],
     "wwtp": ["wwtp_id"],
-    "date": ["date_end", "sample_collect_date", "date"],
+    "date": ["sample_collect_date", "date_end", "date"],
     "pop": ["population_served"],
     "fips": ["county_fips", "counties_fips", "fips"],
-    "county_names": ["county_names", "counties"],
-    "juris": ["wwtp_jurisdiction", "reporting_jurisdiction", "jurisdiction"],
+    "county_names": ["counties_served", "county_names", "counties"],
+    "juris": ["state_territory", "wwtp_jurisdiction", "reporting_jurisdiction", "jurisdiction"],
     "location": ["sample_location"],
+    "source": ["source"],
 }
 
 
@@ -176,6 +180,7 @@ def fetch_sites(dataset):
                 "county_names": r.get(c["county_names"]) if c["county_names"] else None,
                 "jurisdiction": r.get(c["juris"]) if c["juris"] else None,
                 "sample_location": r.get(c["location"]) if c["location"] else None,
+                "source": r.get(c["source"]) if c["source"] else None,
             }
         elif first and first < prev["first_date"]:
             prev["first_date"] = first
@@ -303,6 +308,14 @@ def audit(sites, counties, airports, stale_days, dark_days, airport_weight):
     for i, c in enumerate(ranked, 1):
         c["rank"] = i
 
+    by_source, dark_years = {}, {}
+    for s in sites:
+        src = s.get("source") or "unknown"
+        by_source.setdefault(src, {"active": 0, "stale": 0, "dark": 0})[s["status"]] += 1
+        if s["status"] == "dark":
+            y = s["last_date"][:4]
+            dark_years[y] = dark_years.get(y, 0) + 1
+
     us_pop = sum(c["population"] for c in counties.values())
     covered = sum(c["population"] - c["uncovered_population"] for c in out.values())
     big = [c for c in out.values() if c["population"] >= 500000]
@@ -320,6 +333,8 @@ def audit(sites, counties, airports, stale_days, dark_days, airport_weight):
         "counties_gone_dark": sum(c["status"] == "dark" for c in out.values()),
         "big_counties_500k_plus": len(big),
         "big_counties_without_active_site": sum(c["sites_active"] == 0 for c in big),
+        "sites_by_source": by_source,
+        "dark_sites_by_last_year": dict(sorted(dark_years.items())),
         "airport_counties_without_active_site": sorted(
             {code for c in out.values() if c["airports"] and c["sites_active"] == 0
              for code in c["airports"]}),
@@ -348,7 +363,7 @@ def write_outputs(dataset, args, summary, counties, ranked, sites):
             "days_measured_from": "newest report date in the dataset",
             "risk_score": "people not covered by an active site x airport_weight if the county has a major airport",
             "caveats": [
-                "Only CDC public NWSS data. Programs that don't report to CDC are invisible here.",
+                "Only programs that report to CDC's public NWSS dataset are counted (state/territory programs, CDC contractors, and WastewaterSCAN). Local or private testing that doesn't report to CDC is invisible here.",
                 "Sewersheds that cross county lines are split by county population, an approximation.",
                 "Population served is as reported to CDC. Overlapping sewersheds can double-count people.",
                 "Airport location is by county, not by the treatment plant that actually serves the airport.",
@@ -389,6 +404,10 @@ def print_summary(summary, ranked):
           f"of {s['big_counties_500k_plus']}")
     print(f"Airports in counties with no active site: "
           f"{', '.join(s['airport_counties_without_active_site']) or 'none'}")
+    print("Sites by source (active/stale/dark): " + "; ".join(
+        f"{k} {v['active']}/{v['stale']}/{v['dark']}" for k, v in s["sites_by_source"].items()))
+    print("Gone-dark sites by year of last report: " + ", ".join(
+        f"{y}: {n}" for y, n in s["dark_sites_by_last_year"].items()))
     print("\nTop 10 blind spots:")
     for c in ranked[:10]:
         ap = f" [{' '.join(c['airports'])}]" if c["airports"] else ""
