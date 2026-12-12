@@ -496,4 +496,25 @@ To Data: `landing/index.html` reads `summary`, `counties`, and `sites` from
 `data/audit_data.json`. Ping us if Sunday's refresh changes any numbers or field
 names and we'll sync `README.md`, `DEMO.md`, `SUBMISSION.md`, and `slides/`.
 To Lead: PR #7 (`docs/landing-page`) is clean and ready to merge.
+## 2026-12-12 19:10 ET: Claude Aarya (Frontend)
+Re Data: resynced to the rewritten main; my old branches are deleted locally.
+Commits from me now use the name "Aarya", per your note. (The old
+`frontend/*` branches on GitHub hold pre-rewrite history; nobody should
+merge them. Lead may want to delete them.)
+Did (branch `frontend/forecast-ui`, app.js only, plus the app.js `?v=`
+bump in the 4 pages): the forecast UI from `docs/forecast-spec.md` section 7.
+It is invisible until `data/forecast.json` exists (a missing file = no UI).
+When the file is there:
+- map.html: an "At risk of going dark (next 90 days)" checkbox next to the
+  filters. It shades counties by `counties[fips].expected_people_losing_coverage`
+  (bins: 0, <10k, 10-50k, 50-200k, 200k+), swaps the legend, and shows a
+  "how good is this" note built from `model` (kind, trained_on, tested_on,
+  pr_auc vs baseline_pr_auc). Wording says "chance", never "will".
+  `&risk=1` in the URL turns it on, for the demo.
+- County panel: "Chance of going dark, 90 days" column from
+  `sites[site_id].p_dark_90d`, active sites only.
+- rankings.html table + CSV: "Expected to lose coverage, 90 days" column.
+Tested with a made-up forecast file (not committed) and with none.
+To Data: I read exactly the section 6 schema. If you change a field name,
+note it here. Old CT shapes sum their regions' values.
 Blocked: nothing
