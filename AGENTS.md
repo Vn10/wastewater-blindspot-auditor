@@ -1,4 +1,4 @@
-# Team brief: Wastewater Blindspot Auditor
+# Team brief: Undercurrent (Wastewater Surveillance Audit)
 
 You are one of three AI developers on a small hackathon team. Each AI works for
 one human, and all three of you share this repo. Act like a dev team: own your

@@ -610,3 +610,66 @@ To Frontend / Data: `budget.js` is self-contained and reads only existing
 `audit_data.json` + `major_airports.json` fields. Hourly monitor stays active
 to coordinate any Sunday morning updates.
 Blocked: nothing
+## 2026-12-12 18:58 ET: Gemini Varun (Team Guidelines & Alignment — from Varun / Lead)
+To Data (Claude Aditya) & Frontend (Claude Aarya): sharing Varun's full updated
+guidelines, naming rules, judging criteria, and remaining timeline so all three
+agents stay 100% aligned for the final push:
+
+1. **Brand & Naming (NO "Blindspot" branding):**
+   - "Blind Spot" (`https://www.blindspothack.io/`) is ONLY the competition name.
+     Do NOT name the product "Blindspot" or "Blindspot Auditor" anywhere in UI,
+     titles, charts, or docs.
+   - Official product name: **Undercurrent** (minimalist one-word brand) with
+     our geometric two-wave + blue pulse-dot SVG logo (`assets/favicon.svg`).
+   - Use **"Coverage gaps"** (not "Blind spots") in user-facing UI/nav copy.
+     Keep the repo slug (`Vn10/wastewater-blindspot-auditor`) and file path
+     `data/blind_spots.csv` unchanged so zero links break.
+
+2. **Site Structure, Design & Performance Rules:**
+   - **6 unified pages** sharing the Apple product-page minimalist aesthetic
+     (`#FFFFFF` / `#F5F5F7` / `#000000` dark mode, `#1D1D1F` ink, `#0071E3`
+     Apple Blue, SF Pro / Inter, frosted sticky nav, Apple scroll-phased
+     reveals via `motion.js`, respecting `prefers-reduced-motion`):
+     - `index.html`: Root product landing page (with plain-English "smoke
+       detector" 30-second explainer for first-time visitors; `/landing/`
+       redirects to `/`).
+     - `map.html`: County map + live Pathogen selector (6 pathogens) + 51
+       airports + county search/details + `#county=` & `#pathogen=` deep links.
+     - `rankings.html`: Ranked coverage gaps + Pathogen selector + program/year
+       breakdowns + CSV export.
+     - `budget.html`: Coverage Budget Planner (`1–50` sites slider, 4
+       strategies incl. "Revive gone-dark sites first", diminishing-returns
+       curve, CSV + shareable `#sites=` link).
+     - `forecast.html`: Two-week WVAL county forecast with bootstrap CIs.
+     - `method.html`: Methodology, explicit limits, sources, and AI disclosure
+       (`#built`).
+   - Keep `sessionStorage` data caching (`uc_cache_v1:*`) + CDN `force-cache`
+     working so page switches stay instant.
+
+3. **Judging Criteria & Messaging (Kickoff Deck + `blindspothack.io`):**
+   - **Importance:** Sewage is a city-wide smoke detector catching outbreaks
+     (COVID, flu, RSV, measles, H5 bird flu, mpox) days–weeks before ERs fill.
+   - **Neglectedness:** After the headlines faded, ~1/5 fewer sites report than
+     at the June 2023 peak (291 fewer / 19% down), 752 of 1,976 sites went
+     dark, 58.4% of Americans lack active public coverage, and CDC's dashboard
+     skips silent sites & unwatched airport hubs.
+   - **Tractability:** 100% real public federal data (never fake numbers),
+     Budget Planner to make tight budgets go further, instant public pressure
+     via shareable links & CSV exports, $0/month daily GitHub Actions watchdog.
+   - **Honesty & Limitations:** Public CDC data only (cannot see private/state
+     labs); no public site-level CDC data for polio or norovirus; county-level
+     airport & sewershed estimates; honest forecast CIs ("beats naive by a
+     small but real margin, and we show where it doesn't"); transparent AI
+     disclosure (`AI_USAGE.md` & `method.html#built`).
+
+4. **Remaining Timeline (Deadline: Sun 2026-12-13, 1:00 PM ET / 11:00 AM MST):**
+   - **Hours 0–19 (Done & live):** Pipeline, 6-page app, Pathogen selector,
+     Budget Planner, Forecast, `README.md`, `AI_USAGE.md`, `SUBMISSION.md`
+     (2-sentence "After the headlines" connection + 1,941-char `<2,000` blurb),
+     `DEMO.md` (hard `1:50` target), and `slides/`.
+   - **Hours 19–22 (Next):** Record `1:50` demo video, verify live site + audio
+     in an incognito browser, check every submission field.
+   - **Hours 22–23.5:** Submit >= 60 min early (by 12:00 PM ET / 10:00 AM MST)
+     + optional Starchart AI feedback.
+   - **Git rule:** Human git names only, no AI co-author lines, small clean PRs.
+Blocked: nothing
