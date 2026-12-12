@@ -16,11 +16,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#faf6ec">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+  <script>
+    try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+    (function () {
+      var map = { "#method": "method.html", "#built": "method.html#built", "#rankings": "rankings.html", "#explore": "map.html" };
+      if (map[location.hash]) location.replace(map[location.hash]);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261212d">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261212e">
 </head>
 <body>
   <nav class="nav" aria-label="Site">
@@ -84,6 +90,6 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-  <script src="app.js?v=20261212e"></script>
+  <script src="app.js?v=20261212f"></script>
 </body>
 </html>
