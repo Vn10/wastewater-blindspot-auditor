@@ -1,6 +1,6 @@
 # AI Usage Disclosure
 
-In accordance with the hackathon rules, here is a transparent account of how our team (**Varun Nadiveedi**, **Aarya Venkat**, and **Aditya Adhikari**) used AI tools while building **Wastewater Watchdog**.
+In accordance with the hackathon rules, here is a transparent account of how our team (**Varun Nadiveedi**, **Aarya Venkat**, and **Aditya Adhikari**) used AI tools while building **Undercurrent**.
 
 ## Tools used
 

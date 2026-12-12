@@ -1,4 +1,4 @@
-/* Wastewater Watchdog — Apple-style scroll-phased reveal motion.
+/* Undercurrent — Apple-style scroll-phased reveal motion.
  * Standalone so it stays conflict-free with app.js / forecast.js.
  * Respects prefers-reduced-motion and observes dynamically rendered cards.
  */

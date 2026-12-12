@@ -1,10 +1,10 @@
-# Wastewater Watchdog — Slide Deck (Markdown + Speaker Notes)
+# Undercurrent — Slide Deck (Markdown + Speaker Notes)
 
 > Tip: Open `slides/index.html` (or https://vn10.github.io/wastewater-blindspot-auditor/slides/) in any browser to present directly: Arrow keys / Space to advance, `N` for speaker notes, `T` for the built-in `1:50` rehearsal countdown timer (`R` to reset), `G` for slide jumper, `D` for dark mode, `Ctrl+P` / `Cmd+P` to export PDF.
 
 ---
 
-## Slide 1: Wastewater Watchdog — America's Early-Warning Network, Audited.
+## Slide 1: Undercurrent — America's Early-Warning Network, Audited.
 
 - Where U.S. wastewater surveillance holds, where it lapsed, and where it never existed — built from **100% real public federal data**, refreshed automatically every morning.
 - **CDC's dashboard shows readings from sites that still report.** We built the audit that reveals the sites that went silent—and the communities left uncovered.
