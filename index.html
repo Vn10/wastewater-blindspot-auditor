@@ -26,6 +26,10 @@
     <section class="stats" id="stats" aria-label="Headline numbers"></section>
 
     <section class="panel controls" aria-label="Filters">
+      <label class="search">Find a county
+        <input id="f-search" type="search" list="county-list" placeholder="e.g. Harris County, Texas" autocomplete="off">
+        <datalist id="county-list"></datalist>
+      </label>
       <label>State
         <select id="f-state"><option value="">All states</option></select>
       </label>
@@ -65,7 +69,37 @@
         <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
       </div>
       <p class="note">Circles mark major airports. A red ring means the airport's county has no active site.
-        Hover or tap a county for details.</p>
+        Hover a county for a summary; click it to see its testing sites.</p>
+    </section>
+
+    <section class="panel details" id="details" hidden aria-live="polite">
+      <div class="details-head">
+        <div>
+          <h2 id="d-title"></h2>
+          <p class="note" id="d-sub"></p>
+        </div>
+        <div class="details-actions">
+          <button type="button" id="d-share" class="secondary">Copy link</button>
+          <button type="button" id="d-close" class="secondary" aria-label="Close county details">Close</button>
+        </div>
+      </div>
+      <div class="table-scroll short">
+        <table id="d-sites">
+          <thead>
+            <tr>
+              <th scope="col">Site</th>
+              <th scope="col">Run by</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">People served</th>
+              <th scope="col">First report</th>
+              <th scope="col">Last report</th>
+              <th scope="col" class="num">Days silent</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="d-note"></p>
     </section>
 
     <section class="panel two-col" aria-label="Which sites went dark">
