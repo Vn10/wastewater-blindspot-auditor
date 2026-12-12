@@ -55,6 +55,35 @@
         <li><span class="num">03</span><span class="t">Measure coverage.</span><span class="d">Add up the people each county has under active sites, splitting sewersheds that cross county lines by population.</span></li>
         <li><span class="num">04</span><span class="t">Rank the gaps.</span><span class="d">People not covered, doubled for counties with a major airport, where new infections often enter the country.</span></li>
       </ol>
+      <div class="method-strip" aria-label="Default audit rules">
+        <div class="method-card">
+          <h3>Default site heartbeat cutoffs</h3>
+          <div class="cutoff-scale">
+            <div class="cutoff-item active">
+              <strong>Active</strong>
+              <span class="cutoff-days">0–30 days</span>
+            </div>
+            <div class="cutoff-item stale">
+              <strong>Stale</strong>
+              <span class="cutoff-days">31–60 days</span>
+            </div>
+            <div class="cutoff-item dark">
+              <strong>Gone dark</strong>
+              <span class="cutoff-days">60+ days</span>
+            </div>
+            <div class="cutoff-item none">
+              <strong>No CDC site</strong>
+              <span class="cutoff-days">Never reported</span>
+            </div>
+          </div>
+          <p>Counties inherit the status of their best site; both day cutoffs can be adjusted live on the map.</p>
+        </div>
+        <div class="method-card">
+          <h3>Blind-spot risk score</h3>
+          <code class="formula-code">risk = uncovered_pop × (2 if airport_hub else 1)</code>
+          <p>Counts people not covered by an active site, doubled in counties containing a major FAA airport hub.</p>
+        </div>
+      </div>
       <p class="note" id="method-note"></p>
     </section>
 
