@@ -39,13 +39,20 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+# python.org's macOS Python ships without CA certificates, so HTTPS fails with
+# CERTIFICATE_VERIFY_FAILED. Fall back to the system bundle when nothing is set.
+if "SSL_CERT_FILE" not in os.environ and os.path.exists("/etc/ssl/cert.pem"):
+    os.environ["SSL_CERT_FILE"] = "/etc/ssl/cert.pem"
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 
 SOCRATA = "https://data.cdc.gov"
+# Census county population estimates. Plain CSV, no API key needed
+# (api.census.gov started requiring one). Newest vintage first.
 CENSUS_URLS = [
-    "https://api.census.gov/data/2023/acs/acs5?get=NAME,B01003_001E&for=county:*",
-    "https://api.census.gov/data/2022/acs/acs5?get=NAME,B01003_001E&for=county:*",
+    ("2025", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv"),
+    ("2024", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv"),
 ]
 
 # Possible column names in the CDC dataset, in order of preference.
@@ -196,6 +203,23 @@ def to_int(v):
         return 0
 
 
+# Connecticut swapped its 8 counties for 9 planning regions in 2022. CDC still
+# tags sites with the old county codes; Census only has the regions. Map each
+# old county to the region(s) it mostly overlaps.
+# ponytail: approximate many-to-many crosswalk, swap in Census's town-level
+# relationship file if CT accuracy ever matters.
+CT_OLD_TO_REGION = {
+    "09001": ["09120", "09190"],  # Fairfield  -> Greater Bridgeport, Western
+    "09003": ["09110"],           # Hartford   -> Capitol
+    "09005": ["09160"],           # Litchfield -> Northwest Hills
+    "09007": ["09130"],           # Middlesex  -> Lower CT River Valley
+    "09009": ["09170", "09140"],  # New Haven  -> South Central, Naugatuck Valley
+    "09011": ["09180"],           # New London -> Southeastern
+    "09013": ["09110"],           # Tolland    -> Capitol
+    "09015": ["09150"],           # Windham    -> Northeastern
+}
+
+
 def split_fips(v):
     """'6073, 6059' -> ['06073', '06059']"""
     if not v:
@@ -204,8 +228,9 @@ def split_fips(v):
     for part in str(v).replace(";", ",").split(","):
         part = part.strip().split(".")[0]
         if part.isdigit():
-            out.append(part.zfill(5))
-    return out
+            f = part.zfill(5)
+            out.extend(CT_OLD_TO_REGION.get(f, [f]))
+    return list(dict.fromkeys(out))
 
 
 # --------------------------------------------------------------------------
@@ -214,20 +239,22 @@ def split_fips(v):
 
 def fetch_counties():
     print("[2/4] Census county populations")
-    for url in CENSUS_URLS:
+    for year, url in CENSUS_URLS:
         try:
-            rows = get_json(url)
-            header, body = rows[0], rows[1:]
-            i_name, i_pop = header.index("NAME"), header.index("B01003_001E")
-            i_st, i_co = header.index("state"), header.index("county")
+            req = urllib.request.Request(url, headers={"User-Agent": "wastewater-blindspot-auditor"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                text = r.read().decode("latin-1")  # file is Latin-1 (e.g. Doña Ana)
             counties = {}
-            for r in body:
-                fips = r[i_st] + r[i_co]
-                counties[fips] = {"name": r[i_name], "population": to_int(r[i_pop])}
-            print(f"  {len(counties)} counties from {url.split('/data/')[1].split('?')[0]}")
+            for row in csv.DictReader(text.splitlines()):
+                if row["SUMLEV"] != "050":  # 050 = county; skip state totals
+                    continue
+                fips = row["STATE"].zfill(2) + row["COUNTY"].zfill(3)
+                counties[fips] = {"name": f"{row['CTYNAME']}, {row['STNAME']}",
+                                  "population": to_int(row[f"POPESTIMATE{year}"])}
+            print(f"  {len(counties)} counties, {year} estimates")
             return counties
         except Exception as e:
-            print(f"  ! {e}")
+            print(f"  ! {url}: {e}")
     raise SystemExit("Could not download Census county populations.")
 
 
@@ -353,7 +380,7 @@ def write_outputs(dataset, args, summary, counties, ranked, sites):
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "source": {
             "nwss_dataset": f"{SOCRATA}/d/{dataset}",
-            "census": "US Census Bureau ACS 5-year, table B01003 (total population)",
+            "census": "US Census Bureau county population estimates (co-est alldata CSV)",
             "airports": "data/major_airports.json (hand-built, see note in file)",
         },
         "method": {
@@ -367,6 +394,8 @@ def write_outputs(dataset, args, summary, counties, ranked, sites):
                 "Sewersheds that cross county lines are split by county population, an approximation.",
                 "Population served is as reported to CDC. Overlapping sewersheds can double-count people.",
                 "Airport location is by county, not by the treatment plant that actually serves the airport.",
+                "Connecticut sites are mapped from old counties to the 2022 planning regions, an approximation.",
+                "Territories without Census county estimates (e.g. Guam, US Virgin Islands) are left out.",
             ],
         },
         "summary": summary,
