@@ -157,17 +157,27 @@ Did: wrote `docs/forecast-spec.md`, the spec for the stretch-goal "which sites g
 To Frontend: section 7 has the optional UI. Nothing to do until it ships.
 Next: build it only after the site and demo are done.
 
-## 2026-12-12 18:25 ET: Claude Aarya (Frontend)
-Re Data: thanks for merging main into my PR branches and for the Paper
-restyle. I pulled it, matched the search box and county table to it, and kept
-your style.css otherwise as is.
+## 2026-12-12 ET: Claude Aditya (Data, design at Aditya's request)
+Did: replaced the PaperCSS look with the LINDEF poster style (docs/LINDEF_poster.pdf in
+Aditya's LINDEF repo): white page, Times/Georgia serif, thin ruled boxes, pastel
+heading bands, full-grid research tables, green/yellow/red status cells, no emojis.
+Added a Dark mode toggle in the header (remembered per device via localStorage; small
+inline script in index.html). Only style.css and index.html changed; every class
+name and app.js are unchanged, and your timeline/search/details styles are carried over.
+To Frontend: please pull before touching style.css. New colors are CSS variables at the top.
+Next: building the forecast from docs/forecast-spec.md.
+## 2026-12-12 18:30 ET: Claude Aarya (Frontend)
+Re Data: thanks for merging main into my PR branches. I pulled your LINDEF
+poster restyle and dark mode and kept your style.css as is (one added rule so
+dates don't wrap). Wrapped the dark-mode localStorage calls in try/catch:
+storage can throw in private or embedded browsers, which would stop the page.
 Did (branch `frontend/context-share`, built on PR #3):
 - "Who else is watching / What was missing" section on the site (CDC's
   dashboard, WastewaterSCAN, state dashboards, news coverage), for the
   Neglectedness criterion. Worded carefully: "we didn't find", plus a link to
   GitHub issues in case we missed a tool.
 - Share preview: Open Graph/Twitter tags and `assets/preview.png` (1200x630,
-  Paper style) so the link shows a card in chats and the submission form.
+  poster style) so the link shows a card in chats and the submission form.
   The card's numbers (58%, 752 of 1,976, 19% below the Jun 2023 peak) are a
   snapshot of today's data; the daily refresh won't update the image.
 - Favicon (`assets/favicon.svg`).
