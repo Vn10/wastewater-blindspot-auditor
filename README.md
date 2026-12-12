@@ -1,4 +1,4 @@
-# Wastewater Watchdog — U.S. Wastewater Surveillance Coverage Auditor
+# Undercurrent — U.S. Wastewater Surveillance Coverage Auditor
 
 **A live audit of America's public wastewater early-warning network: where coverage holds, where sites went dark, and which communities are left unwatched.**
 
@@ -34,7 +34,7 @@ During COVID, the U.S. built nearly 2,000 public sewage-testing sites. Once the 
 
 ## Tractability — Making every gap visible and actionable
 
-**Wastewater Watchdog** reads 100% real, public federal records directly—zero synthetic numbers—and turns them into a live, permanent watchdog:
+**Undercurrent** reads 100% real, public federal records directly—zero synthetic numbers—and turns them into a live, permanent watchdog:
 
 - **Checks every site's heartbeat** across all 6 public CDC per-site pathogen datasets: **Active** (≤30d), **Stale** (30–60d), **Gone dark** (>60d), or **No CDC site**.
 - **Helps tight budgets go further:** Ranks every county by uncovered population, doubled for counties with major passenger airports (51 FAA hubs), showing officials the exact counties where one new site protects the most people per dollar.

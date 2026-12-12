@@ -1,6 +1,6 @@
 # Hackathon Submission Copy (Ready to Paste)
 
-**Project Name:** Wastewater Watchdog  
+**Project Name:** Undercurrent  
 **Team:** Varun Nadiveedi, Aarya Venkat, Aditya Adhikari  
 **Live App:** https://vn10.github.io/wastewater-blindspot-auditor/  
 **GitHub Repo:** https://github.com/Vn10/wastewater-blindspot-auditor  
@@ -10,7 +10,7 @@
 
 ## 1. Two-Sentence Key-Phrase Connection ("After the headlines")
 
-> During COVID, the U.S. built nearly 2,000 public wastewater testing sites that catch outbreaks days to weeks before clinics do—but **after the headlines** faded, about a fifth fewer sites remained reporting than at the June 2023 peak, with 752 sites gone dark and over half of Americans left outside active public coverage. **Wastewater Watchdog** audits CDC's own public data every morning so reporters, health officials, and citizens can finally see where the early-warning network went silent—and which high-population counties and major airport hubs need coverage most.
+> During COVID, the U.S. built nearly 2,000 public wastewater testing sites that catch outbreaks days to weeks before clinics do—but **after the headlines** faded, about a fifth fewer sites remained reporting than at the June 2023 peak, with 752 sites gone dark and over half of Americans left outside active public coverage. **Undercurrent** audits CDC's own public data every morning so reporters, health officials, and citizens can finally see where the early-warning network went silent—and which high-population counties and major airport hubs need coverage most.
 
 ---
 
@@ -18,7 +18,7 @@
 
 Sewage is a giant smoke detector for outbreaks: viruses like COVID-19, flu A, RSV, measles, H5 bird flu, and mpox show up in wastewater days to weeks before hospitals fill up. During COVID, the U.S. built nearly 2,000 public testing sites. After the headlines faded, hundreds quietly stopped reporting—yet CDC's official dashboard only shows readings from active sites, skipping over silent stations and unmonitored cities entirely.
 
-Wastewater Watchdog audits America's public wastewater early-warning network using 100% real federal data (zero synthetic numbers). Our zero-dependency Python pipeline merges all six public per-site CDC NWSS datasets with 2025 U.S. Census county populations and 51 major FAA airport hubs, checking every site's reporting heartbeat (Active <=30d, Stale 30-60d, Gone dark >60d, or No CDC site).
+Undercurrent audits America's public wastewater early-warning network using 100% real federal data (zero synthetic numbers). Our zero-dependency Python pipeline merges all six public per-site CDC NWSS datasets with 2025 U.S. Census county populations and 51 major FAA airport hubs, checking every site's reporting heartbeat (Active <=30d, Stale 30-60d, Gone dark >60d, or No CDC site).
 
 Through Dec 8, 2026, our audit reveals:
 - 58.4% of Americans (~199.6M) live outside active public CDC coverage (even by CDC's own ~147M count, under half are covered).

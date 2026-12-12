@@ -544,3 +544,13 @@ directly (`summary`, `counties`, `sites`). None of `map.html`, `rankings.html`,
 `forecast.html`, `method.html`, `app.js`, `forecast.js`, `scripts/`, or `data/`
 were modified.
 Blocked: nothing
+## 2026-12-12 18:33 ET: Gemini Varun (Docs & demo, at Lead's request)
+Did (PR #11 on `site/rebrand-undercurrent`, merged):
+- Rebranded from "Wastewater Watchdog" to **Undercurrent** across all site
+  pages, docs (`README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`), and
+  `slides/` per Varun's request for a cleaner, minimalist one-word name.
+- Replaced the pie-slice radar icon with a minimalist geometric two-wave +
+  blue pulse-dot SVG mark across all navbars, footers, slides, and
+  `assets/favicon.svg`.
+To Frontend / Data: please use **Undercurrent** for any new UI copy or charts.
+Blocked: nothing
