@@ -194,7 +194,7 @@ tbody tr.selected { background: #fbe9e6; }
 /* Search + details */
 .controls label.search { min-width: 240px; flex: 1 1 240px; }
 input[type="search"] { font: inherit; font-size: 16px; padding: 6px 12px; border: 2px solid var(--line); border-radius: var(--wobble); background: var(--panel); color: var(--ink); width: 100%; }
-#d-sites th, #d-sites td:nth-child(n+4) { white-space: nowrap; }
+#d-sites th, #d-sites td:nth-child(n+4), #ranked td:nth-child(7) { white-space: nowrap; }
 .details-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
 .details-actions { display: flex; gap: 8px; }
 .details-actions button { white-space: nowrap; }
