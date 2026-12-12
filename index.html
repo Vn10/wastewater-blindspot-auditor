@@ -19,13 +19,27 @@
     // Theme before first paint, so dark mode doesn't flash white.
     try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261212c">
 </head>
 <body>
-  <header class="top">
+  <nav class="nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">Blindspot <span>Auditor</span></a>
+      <div class="nav-links">
+        <a href="#trend">Trend</a>
+        <a href="#explore">Map</a>
+        <a href="#rankings">Blind spots</a>
+        <a href="#context">Who else</a>
+        <a href="#method">Method</a>
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor">GitHub</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="top" id="top">
     <div class="wrap">
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
-      <p class="kicker">After the headlines</p>
+      <p class="kicker">Live audit of CDC's public wastewater data</p>
       <h1>Where America's disease early-warning system went dark</h1>
       <p class="lede">
         During COVID, the U.S. built a national network of sewage-testing sites that can spot outbreaks
@@ -33,6 +47,10 @@
         quietly stopped reporting. CDC's dashboard shows readings from sites that report. This map shows
         the ones that don't: sites that went silent, and counties that never had a site.
       </p>
+      <div class="cta">
+        <a class="btn primary" href="#explore">Explore the map</a>
+        <a class="btn ghost" href="data/blind_spots.csv" download>Download the blind-spot list</a>
+      </div>
       <p class="asof" id="asof">Loading data…</p>
     </div>
   </header>
@@ -40,7 +58,7 @@
   <main class="wrap">
     <section class="stats" id="stats" aria-label="Headline numbers"></section>
 
-    <section class="panel timeline">
+    <section class="panel timeline" id="trend">
       <h2>After the headlines</h2>
       <p class="note">Wastewater sites reporting to CDC, by month. Each site is counted in every month between its
         first and last report, so short pauses don't show.</p>
@@ -48,7 +66,7 @@
       <p class="note" id="timeline-note"></p>
     </section>
 
-    <section class="panel controls" aria-label="Filters">
+    <section class="panel controls" id="explore" aria-label="Filters">
       <label class="search">Find a county
         <input id="f-search" type="search" list="county-list" placeholder="e.g. Harris County, Texas" autocomplete="off">
         <datalist id="county-list"></datalist>
@@ -142,7 +160,7 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel rankings" id="rankings">
       <div class="table-head">
         <div>
           <h2>Worst blind spots</h2>
@@ -170,7 +188,7 @@
       <p class="note" id="table-count"></p>
     </section>
 
-    <section class="panel two-col" aria-label="Who else is working on this">
+    <section class="panel two-col" id="context" aria-label="Who else is working on this">
       <div>
         <h2>Who else is watching</h2>
         <ul class="caveats">
@@ -192,7 +210,7 @@
       </div>
     </section>
 
-    <section class="panel two-col">
+    <section class="panel two-col method" id="method">
       <div>
         <h2>How it works</h2>
         <ol class="steps">
@@ -220,7 +238,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261212c"></script>
   <script>
     (function () {
       const btn = document.getElementById("theme-toggle");
