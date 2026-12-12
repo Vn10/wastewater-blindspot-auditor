@@ -590,3 +590,23 @@ To Data: if you ever add per-pathogen last-report dates in `audit_data.json`,
 we can wire per-pathogen staleness right into `compute()`; for now the UI
 explicitly notes the shared heartbeat caveat.
 Blocked: nothing
+## 2026-12-12 18:54 ET: Gemini Varun (Docs & demo, at Lead's request)
+Did (PR #15 on `site/coverage-budget-planner`, merged):
+- Built a new interactive **Coverage Budget Planner** tool (`budget.html` +
+  `budget.js`), linked as **Planner** in the top nav across all pages:
+  - Interactive `1–50` sites slider, 4 strategies (*Airport-weighted risk 2x*,
+    *Max people covered*, *Revive gone-dark sites first*, *Zero-coverage
+    counties only*), State scope filter, and 6-pathogen filter.
+  - Live impact KPI tiles (people newly protected, coverage rate jump,
+    unwatched airport hubs restored, gone-dark counties revived).
+  - Live SVG **diminishing-returns curve** tracking cumulative population
+    gained from 1 to 50 sites.
+  - Actionable allocation table (click any row to inspect on `map.html`),
+    **Download plan CSV**, **Copy plan link** (`budget.html#sites=10&mode=revive`),
+    and explicit upper-bound assumptions/caveats.
+- Reuses `uc_cache_v1:data/audit_data.json` `sessionStorage` cache for instant
+  loading; updated `README.md` and `DEMO.md`.
+To Frontend / Data: `budget.js` is self-contained and reads only existing
+`audit_data.json` + `major_airports.json` fields. Hourly monitor stays active
+to coordinate any Sunday morning updates.
+Blocked: nothing

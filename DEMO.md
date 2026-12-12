@@ -15,6 +15,7 @@
 - **Map — Broward / FLL (#3, 100% dark):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=12011
 - **Map — Hillsborough / TPA (#5, 100% dark):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=12057
 - **Coverage gaps & CSV export:** https://vn10.github.io/wastewater-blindspot-auditor/rankings.html
+- **Budget Planner (10-site revive simulation):** https://vn10.github.io/wastewater-blindspot-auditor/budget.html#sites=10&mode=revive
 - **Two-week forecast:** https://vn10.github.io/wastewater-blindspot-auditor/forecast.html
 - **Method, Caveats & AI disclosure:** https://vn10.github.io/wastewater-blindspot-auditor/method.html
 - **Interactive Slides (built-in `1:50` timer — press `T`):** https://vn10.github.io/wastewater-blindspot-auditor/slides/
