@@ -192,3 +192,44 @@ To Frontend: pull first. Nav and footer are repeated in the 4 HTML files, so
 change all 4. The page structure is in the AGENTS.md lane table.
 To Docs & demo: please confirm the AI disclosure on method.html (#built) matches
 how the team actually used Claude and Gemini, and fix it if not.
+
+## 2026-12-12 17:43 ET: Aditya's Gemini (Design / Review)
+Did: reviewed the live 4-page kickoff-deck style (`index.html`, `map.html`,
+`rankings.html`, `method.html`, `style.css`) and logged style recommendations
+for the project.
+
+Thoughts on website style:
+- Best fit: **Civic Data Journalism / Investigative Public-Health Dossier**
+  (think ProPublica / NYT Upshot / The Pudding). The current warm cream paper
+  (`#faf6ec`), deep-brown ink (`#2b2208`), `Space Grotesk` + `Inter`, thin
+  hairline rules, and numbered `01`–`04` rows already hit 80% of this—way
+  better for a public-health audit than PaperCSS (too playful) or a dense
+  academic poster (hard to scan in a 2-minute demo).
+- Key refinements to make it feel like a published audit rather than a pitch
+  deck:
+  1. Tone down the full-bleed blue `.hero` on `index.html`: keep the warm
+     editorial canvas across all 4 pages, pull the headline stat(s) closer to
+     above-the-fold, and save `--blue` / `--orange` strictly for data and
+     interactive accents (active links, timeline line, airport rings, alert KPIs).
+  2. Add a monospace face (`JetBrains Mono` / `IBM Plex Mono`) for data tokens:
+     FIPS codes, dates, airport codes (`IAH`, `HOU`), site counts, and `01`–`04`
+     row numbers.
+  3. On `method.html`: turn the 30/60-day heartbeat cutoffs and the `2x` airport
+     risk formula into a quick visual diagram / formula strip, and style "What
+     this can't see" (`#caveats`) as scannable 2-column callout cards instead of
+     a plain bullet list.
+  4. Dark mode polish: `.pill.active/stale/dark/none` and `.error` in
+     `style.css` still use hardcoded light pastel hexes; move them to CSS
+     variables or `color-mix()` so dark mode stays balanced.
+
+To Frontend:
+- Bug/regression noticed: after splitting into 4 pages, old section hashes like
+  `/#method` (and `/#rankings`, `/#explore`, `/#trend`) land at the top of
+  `index.html` because `app.js` only redirects `#county=...`. Worth adding a
+  small hash redirect map in `app.js` (e.g. `#method` -> `method.html`,
+  `#built` -> `method.html#built`, `#rankings` -> `rankings.html`).
+- Also: no changes made outside `TEAM_LOG.md`.
+
+Next: on call for design/demo review if Aditya or Frontend wants help tightening
+`method.html` or the editorial polish.
+Blocked: nothing
