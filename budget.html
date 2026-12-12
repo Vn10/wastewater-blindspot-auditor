@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coverage Planner · Undercurrent</title>
+  <meta name="description" content="Simulate where funding the next 1 to 50 wastewater testing sites protects the most Americans and major airport hubs.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Undercurrent">
+  <meta property="og:title" content="Coverage Planner · Undercurrent">
+  <meta property="og:description" content="Pick a site budget, state, strategy, and pathogen to see where new or revived wastewater sites protect the most people per dollar.">
+  <meta property="og:url" content="https://vn10.github.io/wastewater-blindspot-auditor/budget.html">
+  <meta property="og:image" content="https://vn10.github.io/wastewater-blindspot-auditor/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261212h">
+  <style>
+    .slider-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 220px; flex: 1 1 240px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .slider-top b { font-family: var(--head); font-size: 16px; color: var(--blue); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; height: 28px; }
+    .curve-card {
+      background: var(--panel); border: 1px solid var(--rule); border-radius: 22px;
+      padding: 20px 22px; box-shadow: 0 14px 36px -22px rgba(0,0,0,.16);
+    }
+    .curve-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; }
+    .curve-head h2 { margin: 0; font-size: 20px; }
+    #curve { width: 100%; height: auto; display: block; }
+    #curve text { font-family: var(--body); font-size: 11.5px; fill: var(--muted); }
+    #curve .lbl { font-family: var(--head); font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+    .actions-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .tag-action {
+      display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .tag-revive { background: var(--pill-stale-bg); color: var(--pill-stale-ink); }
+    .tag-expand { background: var(--pill-active-bg); color: var(--pill-active-ink); }
+    .tag-new { background: var(--pill-dark-bg); color: var(--pill-dark-ink); }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5c2.2-2.2 4.3-2.2 6.5 0s4.3 2.2 6.5 0 3.2-1.8 5 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3 15c2.2-2.2 4.3-2.2 6.5 0s4.3 2.2 6.5 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity=".45"/><circle cx="19.5" cy="15" r="2.2" fill="var(--blue)"/></svg><span>Undercurrent</span></a>
+      <div class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="map.html">Map</a>
+        <a href="rankings.html">Coverage gaps</a>
+        <a href="budget.html" aria-current="page">Planner</a>
+        <a href="forecast.html">Forecast</a>
+        <a href="method.html">Method</a>
+        <a href="https://github.com/Vn10/wastewater-blindspot-auditor" class="ext">GitHub</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Budget Planner</p>
+      <h1>Where the next sites go furthest.</h1>
+      <p class="lede">Public health budgets are tight. Pick how many sites you can fund or revive, choose a strategy, and see the exact counties that protect the most people and airport hubs.</p>
+      <p class="asof" id="asof">Loading data…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="block">
+      <div class="controls" aria-label="Planner controls">
+        <div class="slider-wrap">
+          <div class="slider-top"><span>Sites to fund / revive</span><b id="k-val">10 sites</b></div>
+          <input id="p-k" type="range" min="1" max="50" value="10" step="1">
+        </div>
+        <label>Strategy
+          <select id="p-mode">
+            <option value="risk">Airport-weighted risk (2× hubs)</option>
+            <option value="pop">Max people covered per site</option>
+            <option value="revive">Revive gone-dark sites first</option>
+            <option value="zero">Zero-coverage counties only</option>
+          </select>
+        </label>
+        <label>Scope
+          <select id="p-state"><option value="">All U.S. states</option></select>
+        </label>
+        <label>Pathogen
+          <select id="p-pathogen"><option value="">All pathogens (6)</option></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Projected impact.</h2>
+      <div class="stats" id="p-stats" aria-label="Projected impact numbers"></div>
+    </section>
+
+    <section class="block">
+      <div class="curve-card">
+        <div class="curve-head">
+          <h2>Diminishing-returns curve.</h2>
+          <p class="note" id="curve-note" style="margin:0"></p>
+        </div>
+        <svg id="curve" viewBox="0 0 920 250" role="img" aria-label="Cumulative people newly protected as sites funded increases from 1 to 50"></svg>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="table-head">
+        <div>
+          <h2>Recommended allocation plan.</h2>
+          <p class="note" id="plan-sub">Click any county to inspect its current CDC sites on the map.</p>
+        </div>
+        <div class="actions-inline">
+          <button type="button" class="secondary" id="p-share">Copy plan link</button>
+          <button type="button" id="p-export">Download plan CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="plan-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">County</th>
+              <th scope="col">Recommended action</th>
+              <th scope="col" class="num">Current coverage</th>
+              <th scope="col" class="num">People gained (upper bound)</th>
+              <th scope="col">Airports</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Assumptions &amp; limits.</h2>
+      <ul class="caveats">
+        <li><b>Upper-bound coverage gain:</b> Adding or reviving a county entry estimates covering that county's currently uncovered population. In practice, a single treatment plant serves a specific sewershed, and large metros may need multiple plants.</li>
+        <li><b>Revive vs. new build:</b> "Revive gone-dark site" flags counties where CDC public infrastructure previously reported and stopped; restarting an existing lab/plant relationship is typically faster than onboarding a new county.</li>
+        <li><b>Public CDC data only:</b> Counties shown as uncovered may already have local or state testing not reported to CDC NWSS.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span class="brand small"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5c2.2-2.2 4.3-2.2 6.5 0s4.3 2.2 6.5 0 3.2-1.8 5 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3 15c2.2-2.2 4.3-2.2 6.5 0s4.3 2.2 6.5 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity=".45"/><circle cx="19.5" cy="15" r="2.2" fill="var(--blue)"/></svg><span>Undercurrent</span></span>
+      <span>Built 12–13 December 2026. Public CDC and Census data only.
+        <a href="method.html#built">How we built it</a>.</span>
+    </div>
+  </footer>
+
+  <script src="budget.js?v=20261212a"></script>
+  <script src="motion.js?v=20261212h" defer></script>
+</body>
+</html>
