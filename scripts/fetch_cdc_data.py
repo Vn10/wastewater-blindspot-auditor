@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""
+Wastewater Blindspot Auditor - data pipeline.
+
+Pulls CDC's public National Wastewater Surveillance System (NWSS) data,
+checks each sampling site's "heartbeat" (when it last reported), joins
+that with Census county populations and major airports, and writes:
+
+  data/audit_data.json   - everything the map needs
+  data/blind_spots.csv   - ranked list of the worst gaps
+
+Standard library only, so it runs on any Python 3.8+ with no installs.
+
+Usage:
+  python scripts/fetch_cdc_data.py
+  python scripts/fetch_cdc_data.py --stale-days 21 --dark-days 60
+  python scripts/fetch_cdc_data.py --dataset ymmh-divb     (another pathogen)
+
+Definitions (also shown on the site):
+  Active    - site reported within --stale-days of the newest date in the dataset
+  Stale     - last report between --stale-days and --dark-days ago
+  Gone dark - no report for more than --dark-days
+  No site   - county has no NWSS site in CDC's public data, ever
+              (it may still be covered by a program that doesn't report to CDC)
+
+Days are counted from the newest date anywhere in the dataset rather than
+from today, so normal CDC reporting lag doesn't make every site look stale.
+"""
+
+import argparse
+import csv
+import datetime as dt
+import json
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+
+SOCRATA = "https://data.cdc.gov"
+CENSUS_URLS = [
+    "https://api.census.gov/data/2023/acs/acs5?get=NAME,B01003_001E&for=county:*",
+    "https://api.census.gov/data/2022/acs/acs5?get=NAME,B01003_001E&for=county:*",
+]
+
+# Possible column names in the CDC dataset, in order of preference.
+# The script picks whichever ones the dataset actually has.
+CANDIDATES = {
+    "site": ["key_plot_id", "wwtp_id", "sewershed_id"],
+    "wwtp": ["wwtp_id"],
+    "date": ["date_end", "sample_collect_date", "date"],
+    "pop": ["population_served"],
+    "fips": ["county_fips", "counties_fips", "fips"],
+    "county_names": ["county_names", "counties"],
+    "juris": ["wwtp_jurisdiction", "reporting_jurisdiction", "jurisdiction"],
+    "location": ["sample_location"],
+}
+
+
+# --------------------------------------------------------------------------
+# HTTP helpers
+# --------------------------------------------------------------------------
+
+def get_json(url, retries=3):
+    headers = {"User-Agent": "wastewater-blindspot-auditor (hackathon project)"}
+    token = os.environ.get("SOCRATA_APP_TOKEN")
+    if token and url.startswith(SOCRATA):
+        headers["X-App-Token"] = token
+    last_err = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+            last_err = e
+            body = ""
+            if isinstance(e, urllib.error.HTTPError):
+                try:
+                    body = e.read().decode("utf-8")[:500]
+                except Exception:
+                    pass
+            print(f"  ! request failed ({e}) {body}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Giving up on {url}: {last_err}")
+
+
+def soql(dataset, params):
+    return f"{SOCRATA}/resource/{dataset}.json?" + urllib.parse.urlencode(params)
+
+
+# --------------------------------------------------------------------------
+# 1. CDC NWSS data
+# --------------------------------------------------------------------------
+
+def discover_columns(dataset):
+    """Return the dataset's field names, from metadata or a sample row."""
+    try:
+        meta = get_json(f"{SOCRATA}/api/views/{dataset}.json")
+        cols = [c["fieldName"] for c in meta.get("columns", [])]
+        if cols:
+            print(f"  dataset title: {meta.get('name')}")
+            return cols
+    except Exception as e:
+        print(f"  (metadata lookup failed, falling back to sample rows: {e})")
+    rows = get_json(soql(dataset, {"$limit": 50}))
+    cols = sorted({k for row in rows for k in row})
+    return cols
+
+
+def pick(cols, key, required=True):
+    for name in CANDIDATES[key]:
+        if name in cols:
+            return name
+    if required:
+        raise SystemExit(
+            f"Could not find a '{key}' column. Columns available:\n  "
+            + ", ".join(cols)
+            + f"\nAdd the right name to CANDIDATES['{key}'] at the top of this script."
+        )
+    return None
+
+
+def fetch_sites(dataset):
+    """One row per site: last report date, population served, counties."""
+    print(f"[1/4] CDC NWSS dataset {dataset}")
+    cols = discover_columns(dataset)
+    c = {k: pick(cols, k, required=k in ("site", "date")) for k in CANDIDATES}
+    print("  using columns:", {k: v for k, v in c.items() if v})
+
+    # Group by site + the descriptive fields, taking the latest date for each
+    # combination. This keeps the download small (thousands of rows, not
+    # millions) and avoids taking max() of text-typed numbers.
+    group = [v for k, v in c.items() if v and k != "date"]
+    group = list(dict.fromkeys(group))  # de-duplicate, keep order
+    select = ", ".join(group + [f"max({c['date']}) AS last_date",
+                                f"min({c['date']}) AS first_date"])
+    rows, offset, page = [], 0, 50000
+    while True:
+        batch = get_json(soql(dataset, {
+            "$select": select,
+            "$group": ", ".join(group),
+            "$order": c["site"],
+            "$limit": page,
+            "$offset": offset,
+        }))
+        rows.extend(batch)
+        print(f"  fetched {len(rows)} grouped rows")
+        if len(batch) < page:
+            break
+        offset += page
+
+    # Keep the most recent combination per site (population or county
+    # lists sometimes change over a site's life).
+    sites = {}
+    for r in rows:
+        sid = r.get(c["site"])
+        last = (r.get("last_date") or "")[:10]
+        if not sid or not last:
+            continue
+        prev = sites.get(sid)
+        first = (r.get("first_date") or "")[:10]
+        if prev is None or last > prev["last_date"]:
+            sites[sid] = {
+                "site_id": sid,
+                "wwtp_id": r.get(c["wwtp"]) if c["wwtp"] else None,
+                "last_date": last,
+                "first_date": min(first, prev["first_date"]) if prev and prev["first_date"] else first,
+                "population_served": to_int(r.get(c["pop"])) if c["pop"] else 0,
+                "county_fips": split_fips(r.get(c["fips"])) if c["fips"] else [],
+                "county_names": r.get(c["county_names"]) if c["county_names"] else None,
+                "jurisdiction": r.get(c["juris"]) if c["juris"] else None,
+                "sample_location": r.get(c["location"]) if c["location"] else None,
+            }
+        elif first and first < prev["first_date"]:
+            prev["first_date"] = first
+
+    print(f"  {len(sites)} unique sampling sites")
+    return list(sites.values())
+
+
+def to_int(v):
+    try:
+        return int(float(str(v).replace(",", "")))
+    except (TypeError, ValueError):
+        return 0
+
+
+def split_fips(v):
+    """'6073, 6059' -> ['06073', '06059']"""
+    if not v:
+        return []
+    out = []
+    for part in str(v).replace(";", ",").split(","):
+        part = part.strip().split(".")[0]
+        if part.isdigit():
+            out.append(part.zfill(5))
+    return out
+
+
+# --------------------------------------------------------------------------
+# 2. Census county populations
+# --------------------------------------------------------------------------
+
+def fetch_counties():
+    print("[2/4] Census county populations")
+    for url in CENSUS_URLS:
+        try:
+            rows = get_json(url)
+            header, body = rows[0], rows[1:]
+            i_name, i_pop = header.index("NAME"), header.index("B01003_001E")
+            i_st, i_co = header.index("state"), header.index("county")
+            counties = {}
+            for r in body:
+                fips = r[i_st] + r[i_co]
+                counties[fips] = {"name": r[i_name], "population": to_int(r[i_pop])}
+            print(f"  {len(counties)} counties from {url.split('/data/')[1].split('?')[0]}")
+            return counties
+        except Exception as e:
+            print(f"  ! {e}")
+    raise SystemExit("Could not download Census county populations.")
+
+
+# --------------------------------------------------------------------------
+# 3. Audit
+# --------------------------------------------------------------------------
+
+def site_status(days, stale_days, dark_days):
+    if days <= stale_days:
+        return "active"
+    if days <= dark_days:
+        return "stale"
+    return "dark"
+
+
+def audit(sites, counties, airports, stale_days, dark_days, airport_weight):
+    print("[3/4] Auditing")
+    newest = max(s["last_date"] for s in sites)
+    ref = dt.date.fromisoformat(newest)
+
+    county_sites = {}
+    for s in sites:
+        s["days_since_report"] = (ref - dt.date.fromisoformat(s["last_date"])).days
+        s["status"] = site_status(s["days_since_report"], stale_days, dark_days)
+        # CDC excludes upstream (non-treatment-plant) samples from population
+        # totals because they double-count people already in a plant's sewershed.
+        upstream = (s.get("sample_location") or "").lower().startswith("upstream")
+        s["counts_toward_population"] = not upstream and s["population_served"] > 0
+        for f in s["county_fips"]:
+            county_sites.setdefault(f, []).append(s)
+
+    airport_by_county = {}
+    for a in airports:
+        for f in a["county_fips"]:
+            airport_by_county.setdefault(f, []).append(a["code"])
+
+    rank_order = {"active": 0, "stale": 1, "dark": 2}
+    out = {}
+    for fips, info in counties.items():
+        pop = info["population"]
+        here = county_sites.get(fips, [])
+        active_served = 0.0
+        for s in here:
+            if s["status"] == "active" and s["counts_toward_population"]:
+                # A sewershed that spans several counties: split its population
+                # across those counties in proportion to their size.
+                listed = [counties.get(f, {}).get("population", 0) for f in s["county_fips"]]
+                total = sum(listed) or 1
+                active_served += s["population_served"] * pop / total
+        coverage = min(1.0, active_served / pop) if pop else 0.0
+
+        if not here:
+            status = "none"
+        else:
+            status = min((s["status"] for s in here), key=rank_order.get)
+
+        uncovered = round(pop * (1 - coverage))
+        has_airport = fips in airport_by_county
+        score = round(uncovered * (airport_weight if has_airport else 1))
+        out[fips] = {
+            "fips": fips,
+            "name": info["name"],
+            "population": pop,
+            "status": status,  # best status among its sites, or "none"
+            "coverage": round(coverage, 3),
+            "uncovered_population": uncovered,
+            "sites_total": len(here),
+            "sites_active": sum(s["status"] == "active" for s in here),
+            "sites_stale": sum(s["status"] == "stale" for s in here),
+            "sites_dark": sum(s["status"] == "dark" for s in here),
+            "last_report": max((s["last_date"] for s in here), default=None),
+            "airports": airport_by_county.get(fips, []),
+            "risk_score": score,
+        }
+
+    ranked = sorted((c for c in out.values() if c["uncovered_population"] > 0),
+                    key=lambda c: c["risk_score"], reverse=True)
+    for i, c in enumerate(ranked, 1):
+        c["rank"] = i
+
+    us_pop = sum(c["population"] for c in counties.values())
+    covered = sum(c["population"] - c["uncovered_population"] for c in out.values())
+    big = [c for c in out.values() if c["population"] >= 500000]
+    summary = {
+        "reference_date": newest,
+        "sites_total": len(sites),
+        "sites_active": sum(s["status"] == "active" for s in sites),
+        "sites_stale": sum(s["status"] == "stale" for s in sites),
+        "sites_dark": sum(s["status"] == "dark" for s in sites),
+        "us_population": us_pop,
+        "population_covered_active": round(covered),
+        "pct_population_covered_active": round(100 * covered / us_pop, 1) if us_pop else 0,
+        "counties_total": len(out),
+        "counties_no_site": sum(c["status"] == "none" for c in out.values()),
+        "counties_gone_dark": sum(c["status"] == "dark" for c in out.values()),
+        "big_counties_500k_plus": len(big),
+        "big_counties_without_active_site": sum(c["sites_active"] == 0 for c in big),
+        "airport_counties_without_active_site": sorted(
+            {code for c in out.values() if c["airports"] and c["sites_active"] == 0
+             for code in c["airports"]}),
+    }
+    return summary, out, ranked
+
+
+# --------------------------------------------------------------------------
+# 4. Write outputs
+# --------------------------------------------------------------------------
+
+def write_outputs(dataset, args, summary, counties, ranked, sites):
+    print("[4/4] Writing outputs")
+    os.makedirs(DATA, exist_ok=True)
+    payload = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "source": {
+            "nwss_dataset": f"{SOCRATA}/d/{dataset}",
+            "census": "US Census Bureau ACS 5-year, table B01003 (total population)",
+            "airports": "data/major_airports.json (hand-built, see note in file)",
+        },
+        "method": {
+            "stale_days": args.stale_days,
+            "dark_days": args.dark_days,
+            "airport_weight": args.airport_weight,
+            "days_measured_from": "newest report date in the dataset",
+            "risk_score": "people not covered by an active site x airport_weight if the county has a major airport",
+            "caveats": [
+                "Only CDC public NWSS data. Programs that don't report to CDC are invisible here.",
+                "Sewersheds that cross county lines are split by county population, an approximation.",
+                "Population served is as reported to CDC. Overlapping sewersheds can double-count people.",
+                "Airport location is by county, not by the treatment plant that actually serves the airport.",
+            ],
+        },
+        "summary": summary,
+        "counties": counties,
+        "sites": sites,
+    }
+    path = os.path.join(DATA, "audit_data.json")
+    with open(path, "w") as f:
+        json.dump(payload, f, separators=(",", ":"))
+    print(f"  {path} ({os.path.getsize(path) // 1024} KB)")
+
+    csv_path = os.path.join(DATA, "blind_spots.csv")
+    fields = ["rank", "fips", "name", "population", "status", "coverage",
+              "uncovered_population", "sites_total", "sites_active", "sites_stale",
+              "sites_dark", "last_report", "airports", "risk_score"]
+    with open(csv_path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        for c in ranked:
+            row = {k: c.get(k) for k in fields}
+            row["airports"] = " ".join(c["airports"])
+            w.writerow(row)
+    print(f"  {csv_path} ({len(ranked)} counties)")
+
+
+def print_summary(summary, ranked):
+    s = summary
+    print("\n=== SANITY CHECK: compare these with CDC's own dashboard ===")
+    print(f"Data current to:          {s['reference_date']}")
+    print(f"Sampling sites:           {s['sites_total']}  "
+          f"(active {s['sites_active']}, stale {s['sites_stale']}, gone dark {s['sites_dark']})")
+    print(f"US pop. covered (active): {s['pct_population_covered_active']}%")
+    print(f"Counties with no site:    {s['counties_no_site']} of {s['counties_total']}")
+    print(f"500k+ counties, no active site: {s['big_counties_without_active_site']} "
+          f"of {s['big_counties_500k_plus']}")
+    print(f"Airports in counties with no active site: "
+          f"{', '.join(s['airport_counties_without_active_site']) or 'none'}")
+    print("\nTop 10 blind spots:")
+    for c in ranked[:10]:
+        ap = f" [{' '.join(c['airports'])}]" if c["airports"] else ""
+        print(f"  {c['rank']:>2}. {c['name']}{ap}: {c['uncovered_population']:,} people uncovered, "
+              f"status={c['status']}, last report {c['last_report'] or 'never'}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--dataset", default="j9g8-acpt", help="CDC Socrata dataset id (default: SARS-CoV-2)")
+    p.add_argument("--stale-days", type=int, default=21)
+    p.add_argument("--dark-days", type=int, default=60)
+    p.add_argument("--airport-weight", type=float, default=2.0)
+    args = p.parse_args()
+    if args.dark_days <= args.stale_days:
+        raise SystemExit("--dark-days must be larger than --stale-days")
+
+    with open(os.path.join(DATA, "major_airports.json")) as f:
+        airports = json.load(f)["airports"]
+
+    sites = fetch_sites(args.dataset)
+    if not sites:
+        raise SystemExit("No sites returned. Check the dataset id.")
+    counties = fetch_counties()
+    summary, county_out, ranked = audit(sites, counties, airports,
+                                        args.stale_days, args.dark_days, args.airport_weight)
+    write_outputs(args.dataset, args, summary, county_out, ranked, sites)
+    print_summary(summary, ranked)
+
+
+if __name__ == "__main__":
+    main()
