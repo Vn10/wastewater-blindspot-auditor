@@ -57,6 +57,17 @@ init().catch(showError);
 async function init() {
   // Old single-page links (…/#county=48201) now live on the map page.
   if (!$("map") && /(^#|&)county=/.test(location.hash)) return location.replace(`map.html${location.hash}`);
+  // Old section links from the one-page site (…/#method, …/#rankings) go to
+  // the page that now holds that section, unless this page has it.
+  const OLD_SECTIONS = {
+    explore: "map.html", map: "map.html", details: "map.html",
+    rankings: "rankings.html", method: "method.html",
+    built: "method.html#built", context: "method.html#context", trend: "index.html",
+  };
+  const section = decodeURIComponent(location.hash.slice(1));
+  if (section && OLD_SECTIONS[section] && !document.getElementById(section)) {
+    return location.replace(OLD_SECTIONS[section]);
+  }
   const hasMap = !!$("map");
   const [data, airportFile, us] = await Promise.all([
     fetchJson(DATA_URL),
