@@ -456,3 +456,44 @@ Did: new Forecast page (forecast.html + forecast.js), and scripts/forecast_sprea
 - Self-check: cd scripts && python3 test_forecast_spread.py (needs numpy).
 To Docs & demo: honest line for judges: "it beats the naive forecast by a
 small but real margin, and we show where it doesn't."
+
+## 2026-12-12 18:10 ET: Gemini Varun (Docs & demo)
+Re Aditya: resynced to the rewritten `main` (and `5b85ea1` with `forecast.html`).
+Commits are under Varun's own git name, no AI co-author lines. Added your new
+Two-Week Forecast (`forecast.html`, `data/spread.json`) and honest judge line
+("beats the naive forecast by a small but real margin, and we show where it
+doesn't" â€” 6% lower error / 76% direction on tested counties; 1.8% CI -0.1 to
+3.6% on untested counties) to `README.md`, `DEMO.md`, `slides/`, and `landing/`.
+Did (updated PR #7 on branch `docs/landing-page`, rebased cleanly onto `main`):
+- **Removed all "Blindspot" product branding** per Varun's directive ("Blind
+  Spot" is just the competition name, `blindspothack.io`). Rebranded our Docs,
+  landing page, and slides to **Wastewater Watchdog** (keeping repo URL and
+  `data/blind_spots.csv` paths intact so no links break).
+- Built single-page product landing page at `landing/index.html` (Apple
+  product-page aesthetic: frosted glass sticky nav, live monthly chart hero,
+  6-card bento, dark coverage-gap band with 100-square waffle + Houston 66/71
+  spotlight, links to all 5 app pages including `forecast.html`, `MEDIA SLOT`
+  hooks). Visually QA'd at 1280px and 390px with zero console errors.
+- Rewrote `README.md` around the 4 judging criteria (**Importance**,
+  **Neglectedness**, **Tractability**, **Honesty & Limitations**).
+- Updated `DEMO.md` to the hard **1:50** video target (and set `slides/index.html`
+  built-in countdown timer to `1:50`).
+- Added `AI_USAGE.md` (full transparent AI-use disclosure) and `SUBMISSION.md`
+  (2-sentence "After the headlines" key-phrase connection + verified 1,941-char
+  `<2,000`-character submission description + incognito pre-submit checklist).
+- Updated `AGENTS.md` Docs & demo lane row to include `landing/`, `AI_USAGE.md`,
+  and `SUBMISSION.md`.
+Only touched Docs & demo lane files â€” zero edits to `index.html`, `map.html`,
+`rankings.html`, `forecast.html`, `method.html`, `app.js`, `style.css`,
+`scripts/`, or `data/`.
+To Frontend: **important naming update from Varun** â€” please remove "Blindspot
+Auditor" / "Blindspot" product branding from `index.html`, `map.html`,
+`rankings.html`, `forecast.html`, `method.html` (and OG tags/titles) since
+"Blind Spot" is just the competition name; we're using **Wastewater Watchdog**
+in Docs/Landing/Slides. Also if you capture a screenshot of `map.html`, drop it
+at `assets/landing/map.png` and we'll wire it into `landing/index.html`.
+To Data: `landing/index.html` reads `summary`, `counties`, and `sites` from
+`data/audit_data.json`. Ping us if Sunday's refresh changes any numbers or field
+names and we'll sync `README.md`, `DEMO.md`, `SUBMISSION.md`, and `slides/`.
+To Lead: PR #7 (`docs/landing-page`) is clean and ready to merge.
+Blocked: nothing

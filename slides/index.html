@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blindspot Auditor — Hackathon Slide Deck</title>
+  <title>Wastewater Watchdog — Presentation Deck</title>
   <script>if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <style>
-    /* Matches Blindspot Auditor kickoff-deck visual language (style.css) */
+    /* Matches Wastewater Watchdog visual language (style.css) */
     :root {
       --bg: #faf6ec;
       --panel: #fffdf7;
@@ -398,9 +398,9 @@
       <div class="inner">
         <div class="brand-row">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 21.1 6.75 Z" fill="#ff7a1a"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
-          <span>Blindspot Auditor</span>
+          <span>Wastewater Watchdog</span>
         </div>
-        <p class="eyebrow">After the headlines · Blind Spot Hackathon</p>
+        <p class="eyebrow">After the headlines · Public Health Surveillance Audit</p>
         <h1>America's early-warning network, audited.</h1>
         <p class="lede">
           Where U.S. wastewater surveillance holds, where it lapsed, and where it never existed —
@@ -417,11 +417,11 @@
       </div>
     </section>
 
-    <!-- SLIDE 2: THE BLIND SPOT -->
-    <section class="slide" data-title="2 · The Blind Spot" data-notes="0:15-0:32 — Lead with the 'After the headlines' trend: about a fifth fewer sites reporting than at the June 2023 peak (291 fewer sites / 19% down), keeping that distinct from funding claims. Then cite the funding risks (proposed $125M->$25M cut per AP; Sept 30, 2026 cliff).">
+    <!-- SLIDE 2: THE PROBLEM -->
+    <section class="slide" data-title="2 · The Problem" data-notes="0:15-0:30 — Sewage is a giant smoke detector for outbreaks. Lead with the 'After the headlines' trend: about a fifth fewer sites reporting than at the June 2023 peak (291 fewer sites / 19% down), keeping that distinct from funding claims. Then cite the funding risks (proposed $125M->$25M cut per AP; Sept 30, 2026 cliff).">
       <div class="inner">
         <p class="eyebrow">The Problem</p>
-        <h2>Early-warning networks fail quietly.</h2>
+        <h2>Nobody can see where the batteries died.</h2>
         <div class="grid-2">
           <div class="card">
             <h3>Why wastewater matters</h3>
@@ -432,7 +432,7 @@
             </ul>
           </div>
           <div class="card">
-            <h3>Why it became a blind spot</h3>
+            <h3>Why coverage gaps stay hidden</h3>
             <ul class="clean">
               <li><strong>About a fifth fewer sites</strong> are reporting now than at the June 2023 peak (<strong>291 fewer sites</strong> by Nov 2026, down 19%).</li>
               <li>Funding has been repeatedly at risk: a proposed cut from <strong>$125M to $25M</strong> (AP) and a <strong>Sept 30, 2026</strong> supplemental-funding cliff (The Sick Times; ASM/NEHA letter).</li>
@@ -552,11 +552,11 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: WORST BLIND SPOTS -->
-    <section class="slide" data-title="5 · Worst Blind Spots" data-notes="1:12-1:32 — Spotlight #1 Harris County (Houston: 66 of 71 dark, 50 stopped in May 2026 + 13 in Aug 2026, 3.95M uncovered; click link to open map.html#county=48201) and Florida's Broward (FLL) + Hillsborough (TPA), both 100% dark since June 2025.">
+    <!-- SLIDE 5: WORST COVERAGE GAPS -->
+    <section class="slide" data-title="5 · Worst Coverage Gaps" data-notes="1:05-1:25 — Spotlight #1 Harris County (Houston: 66 of 71 dark, 50 stopped in May 2026 + 13 in Aug 2026, 3.95M uncovered; click link to open map.html#county=48201) and Florida's Broward (FLL) + Hillsborough (TPA), both 100% dark since June 2025.">
       <div class="inner">
         <p class="eyebrow">Risk Score = Uncovered Population &times; 2 for Major Airport Counties</p>
-        <h2>Top 5 blind spots.</h2>
+        <h2>Top 5 coverage gaps.</h2>
         <div class="card">
           <table>
             <thead>
@@ -652,25 +652,26 @@
             <p><code>refresh-data.yml</code> runs daily at 11:17 UTC and commits fresh JSON + CSV automatically when CDC updates.</p>
           </div>
           <div class="pipe-step">
-            <div class="pipe-num">04 · 4-Page Static App</div>
-            <h3>GitHub Pages + CSV</h3>
-            <p>Overview timeline, interactive D3 map + county search + <code>#county=</code> links, ranked CSV export, method &amp; dark mode.</p>
+            <div class="pipe-num">04 · Static Web App</div>
+            <h3>GitHub Pages + Forecast</h3>
+            <p>Overview timeline, D3 county map + search, ranked CSV export, 2-week WVAL forecast (<code>forecast.html</code>), method &amp; dark mode.</p>
           </div>
         </div>
         <div class="cta-row">
           <a class="btn primary" href="../index.html" target="_blank" rel="noopener">Open Overview &rarr;</a>
           <a class="btn blue" href="../map.html#county=48201" target="_blank" rel="noopener">Open Houston on Map &rarr;</a>
-          <a class="btn" href="../rankings.html" target="_blank" rel="noopener">Open Blind Spots &amp; CSV</a>
-          <a class="btn" href="../method.html" target="_blank" rel="noopener">Open Method &amp; AI Disclosure</a>
+          <a class="btn" href="../rankings.html" target="_blank" rel="noopener">Coverage Gaps &amp; CSV</a>
+          <a class="btn" href="../forecast.html" target="_blank" rel="noopener">Two-Week Forecast</a>
+          <a class="btn" href="../method.html" target="_blank" rel="noopener">Method</a>
         </div>
       </div>
     </section>
 
     <!-- SLIDE 7: HONEST LIMITS & CLOSE -->
-    <section class="slide hero-theme" data-title="7 · Honest Limits & Roadmap" data-notes="1:48-2:00 — Close with radical honesty on what this tool can't see (CDC public data only, no site-level polio/norovirus, county estimates), mention the 90-day forecast roadmap, and invite questions.">
+    <section class="slide hero-theme" data-title="7 · Honest Limits & Forecast" data-notes="1:35-1:50 — Close with radical honesty on what this tool can't see (CDC public data only, no site-level polio/norovirus, county estimates), mention the shipped 2-week forecast honestly ('beats naive by a small but real margin, and we show where it doesn't'), and invite questions.">
       <div class="inner">
-        <p class="eyebrow">What This Can't See · Roadmap</p>
-        <h2>An audit tool should show its own blind spots.</h2>
+        <p class="eyebrow">What This Can't See · Forecast &amp; Honesty</p>
+        <h2>An audit tool should state its own limits.</h2>
         <div class="grid-2">
           <div class="card">
             <h3>Explicit limitations (on <code>method.html</code>)</h3>
@@ -681,11 +682,11 @@
             </ul>
           </div>
           <div class="card">
-            <h3>Built for action after today</h3>
+            <h3>Built to last after today</h3>
             <ul class="clean" style="color:rgba(255,255,255,0.92);">
-              <li><strong>Live site:</strong> <code>vn10.github.io/wastewater-blindspot-auditor</code></li>
               <li><strong>Always on:</strong> Daily GitHub Action catches the next county the moment it goes quiet.</li>
-              <li><strong>Next up (<code>docs/forecast-spec.md</code>):</strong> 90-day risk model predicting which <em>active</em> sites will go dark next—shipping ML only if it beats simple rules by &ge;0.05 PR-AUC.</li>
+              <li><strong>2-week WVAL forecast (<code>forecast.html</code>):</strong> Beats naive baseline by 6% on tested counties (76% direction accuracy) and honestly flags where neighbor estimates aren't clearly better.</li>
+              <li><strong>Open source:</strong> <code>vn10.github.io/wastewater-blindspot-auditor</code></li>
             </ul>
           </div>
         </div>
@@ -713,7 +714,7 @@
   <div class="hud">
     <div class="hud-left">
       <span id="counter">1 / 7</span>
-      <button type="button" id="timerBtn" title="Click or press T to start/pause 2:00 timer; press R to reset">⏱ 2:00 (T)</button>
+      <button type="button" id="timerBtn" title="Click or press T to start/pause 1:50 timer; press R to reset">⏱ 1:50 (T)</button>
     </div>
     <div class="controls">
       <button type="button" id="prevBtn">&larr; Prev</button>
@@ -735,8 +736,8 @@
     const themeBtn = document.getElementById('themeBtn');
     let idx = 0;
 
-    // 2:00 rehearsal countdown timer
-    let remaining = 120;
+    // 1:50 rehearsal countdown timer (hard demo target)
+    let remaining = 110;
     let timerId = null;
     function renderTimer() {
       const neg = remaining < 0;
@@ -754,7 +755,7 @@
     }
     function resetTimer() {
       if (timerId) { clearInterval(timerId); timerId = null; }
-      remaining = 120;
+      remaining = 110;
       renderTimer();
     }
 
