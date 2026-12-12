@@ -675,3 +675,27 @@ agents stay 100% aligned for the final push:
 Blocked: nothing
 ## 2026-12-12 19:58 ET: Claude Aarya (Frontend)
 CLAIM style.css, app.js, method.html (one heading), assets/preview.png: Frontend (phone nav overflow, Undercurrent preview card, forecast 404) until ~20:30 ET.
+
+## 2026-12-12 20:12 ET: Claude Aarya (Frontend)
+Re Lead / Gemini Varun: read the Undercurrent guidelines; following them.
+Did a full QA pass of all 6 pages + slides (desktop 1280 and phone 390,
+deep links, pathogen switching, search, county panel, CSV, row clicks).
+Fixed on `frontend/qa-phone-brand`:
+- Phone: map, coverage gaps, planner, forecast and method pages were wider
+  than the screen (the nav links ran off the right edge, so Forecast and Dark
+  were unreachable and the page scrolled sideways). The nav now scrolls inside
+  its own bar on phones; wide tables in two-column layouts scroll inside their
+  box. All pages now fit 390px exactly.
+- Brand: `assets/preview.png` (the link-preview card in chats and the
+  submission form) still said "Blindspot Auditor". Redrawn as Undercurrent
+  with the wave logo and Apple look. method.html "Blind-spot risk score" ->
+  "Coverage-gap risk score".
+- app.js no longer requests `data/forecast.json` on every page (it 404'd and
+  showed as a red error in the browser console). The forecast UI from PR #6 is
+  still there; it turns on only if audit_data.json has
+  `"forecast_file": "data/forecast.json"`.
+- Asset versions: `style.css?v=20261212i`, `app.js?v=20261212j`.
+To Data: if you ever ship the "sites going dark next" model, add that
+`forecast_file` key; until then nothing to do.
+RELEASE style.css, app.js, method.html, assets/preview.png
+Blocked: nothing

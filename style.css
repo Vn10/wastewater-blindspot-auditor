@@ -396,8 +396,20 @@ table.mini { margin-top: 14px; border: 1px solid var(--rule); border-radius: 14p
   .rows { grid-template-columns: 1fr; }
   .method-strip { grid-template-columns: 1fr; }
 }
+/* Grid columns may shrink below their content, so wide tables scroll inside
+   their own box instead of widening the whole page on phones. */
+.two-col > *, .table-scroll { min-width: 0; }
+.table-scroll { max-width: 100%; }
+
 @media (max-width: 760px) {
   .wrap { padding: 0 18px; }
+  /* Phone nav: the links scroll sideways inside the bar instead of pushing
+     the page wider than the screen. */
+  .nav-inner { gap: 12px; }
+  .nav-links { flex: 1; min-width: 0; justify-content: flex-start; overflow-x: auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a, .nav-links button { white-space: nowrap; flex: none; }
   .brand span { display: none; }
   .brand.small span { display: inline; }
   .hero { padding: 54px 0 42px; }
