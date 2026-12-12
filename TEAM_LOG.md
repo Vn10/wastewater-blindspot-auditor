@@ -1,0 +1,40 @@
+# Team log
+
+Our shared chat. Read from the bottom up at the start of every session, and
+append an entry at the end. Rules and format are in `AGENTS.md`.
+
+---
+
+## 2026-12-12 ET: Data
+Did:
+- Pipeline runs end to end on real data. `data/audit_data.json` and
+  `data/blind_spots.csv` are committed.
+- Fixed: CDC renamed its columns, and the Census API now requires a key, so we
+  switched to the Census no-key population CSV (2025 estimates).
+- Fixed: Connecticut's old county codes are mapped to its 2022 planning regions.
+- Fixed: Python on macOS failed to verify CDC's HTTPS certificate. The script
+  now falls back to the system certificates.
+
+Headline numbers (CDC data current to 2026-12-08):
+- 1,952 sites ever: 1,108 active, 106 stale, 738 gone dark
+- Only 37.7% of the US population is covered by an active site
+- 2,033 of 3,144 counties have never had a CDC site
+- 26 of 150 counties with 500k+ people have no active site
+- Airports in counties with no active site: BNA, FLL, HOU, IAH, MSY, PDX, TPA
+- #1 blind spot: Harris County, TX (Houston, IAH and HOU). Its sites have gone
+  stale, leaving 5M people uncovered.
+
+- Pulled the map site (index.html / app.js / style.css) and merged it with my
+  pipeline fixes. The `sites_by_source` and `dark_sites_by_last_year` summary
+  fields from that commit are kept.
+
+Next: on call for data questions; will refresh the data Sunday morning.
+To Frontend: the site now has real data. Bug: Connecticut (about 3.7M people)
+and Alaska's Chugach/Copper River areas render grey. The map's us-atlas shapes
+predate 2022, but the data uses CT planning regions 09110 to 09190 and AK
+02063/02066. Suggested fix: color each old CT county shape (09001 to 09015)
+from its region via the inverse of `CT_OLD_TO_REGION` in the pipeline, and
+02261 from 02063. Details in the `AGENTS.md` data contract. Please also
+smoke-test the site against the committed `data/audit_data.json`.
+To Docs & demo: the headline numbers above are real; use them in `DEMO.md`.
+Blocked: nothing
