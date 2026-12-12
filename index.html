@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wastewater Blindspot Auditor</title>
+  <meta name="description" content="Where America's wastewater early-warning system went dark after the headlines faded.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">After the headlines</p>
+      <h1>Where America's disease early-warning system went dark</h1>
+      <p class="lede">
+        During COVID, the U.S. built a national network of sewage-testing sites that can spot outbreaks
+        days before people show up at a doctor's office. When the news moved on, some of those sites
+        quietly stopped reporting. CDC's dashboard shows readings from sites that report. This map shows
+        the ones that don't: sites that went silent, and counties that never had a site.
+      </p>
+      <p class="asof" id="asof">Loading data…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" id="stats" aria-label="Headline numbers"></section>
+
+    <section class="panel controls" aria-label="Filters">
+      <label>State
+        <select id="f-state"><option value="">All states</option></select>
+      </label>
+      <label>Status
+        <select id="f-status">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="stale">Stale</option>
+          <option value="dark">Gone dark</option>
+          <option value="none">No site in CDC data</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="f-noactive"> No active site only</label>
+      <label class="check"><input type="checkbox" id="f-airport"> Major airport counties only</label>
+      <label>Stale after
+        <select id="f-stale">
+          <option value="14">14 days</option>
+          <option value="21" selected>21 days</option>
+          <option value="30">30 days</option>
+          <option value="45">45 days</option>
+        </select>
+      </label>
+      <label>Gone dark after
+        <select id="f-dark">
+          <option value="45">45 days</option>
+          <option value="60" selected>60 days</option>
+          <option value="90">90 days</option>
+          <option value="180">180 days</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="panel map-panel">
+      <div class="legend" id="legend" aria-label="Map legend"></div>
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of U.S. counties colored by wastewater monitoring status"></svg>
+        <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
+      </div>
+      <p class="note">Circles mark major airports. A red ring means the airport's county has no active site.
+        Hover or tap a county for details.</p>
+    </section>
+
+    <section class="panel two-col" aria-label="Which sites went dark">
+      <div>
+        <h2>Who stopped reporting</h2>
+        <p class="note">Sites by who runs the testing, under the current cutoffs.</p>
+        <table class="mini" id="by-source">
+          <thead><tr><th scope="col">Program</th><th scope="col" class="num">Active</th><th scope="col" class="num">Stale</th><th scope="col" class="num">Gone dark</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h2>When they went dark</h2>
+        <p class="note">Gone-dark sites by the year of their last report.</p>
+        <div class="bars" id="by-year"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="table-head">
+        <div>
+          <h2>Worst blind spots</h2>
+          <p class="note" id="table-caption">Ranked by people not covered by an active site, doubled for counties with a major airport.</p>
+        </div>
+        <button id="export" type="button">Download CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table id="ranked">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">County</th>
+              <th scope="col" class="num">Population</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Covered</th>
+              <th scope="col" class="num">People not covered</th>
+              <th scope="col">Last report</th>
+              <th scope="col">Airports</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="table-count"></p>
+    </section>
+
+    <section class="panel two-col">
+      <div>
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>Reads CDC's public National Wastewater Surveillance System (NWSS) data.</li>
+          <li>Checks each sampling site's last report date. <b>Active</b>: reported recently.
+            <b>Stale</b>: late. <b>Gone dark</b>: silent past the cutoff.</li>
+          <li>Adds up how many people in each county are served by active sites, using Census populations.</li>
+          <li>Ranks counties by people not covered, with extra weight for major airports, where new infections
+            often enter the country.</li>
+        </ol>
+        <p class="note" id="method-note"></p>
+      </div>
+      <div>
+        <h2>What this can't see</h2>
+        <ul class="caveats" id="caveats"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p id="sources"></p>
+    <p>Built in 24 hours for the Blind Spot Hackathon. Code and data pipeline:
+      <a href="https://github.com/Vn10/wastewater-blindspot-auditor">GitHub</a>.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

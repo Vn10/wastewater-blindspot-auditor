@@ -1,0 +1,443 @@
+/* Wastewater Blindspot Auditor - front end.
+ *
+ * Reads data/audit_data.json (made by scripts/fetch_cdc_data.py) and
+ * data/major_airports.json, then draws the county map, stat tiles and
+ * ranked table. Site statuses are recomputed in the browser so the
+ * "Stale after" / "Gone dark after" dropdowns update everything live.
+ */
+
+const MAP_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json";
+const DATA_URL = "data/audit_data.json";
+const AIRPORTS_URL = "data/major_airports.json";
+
+const STATUS = {
+  active: { label: "Active", color: "var(--active)" },
+  stale: { label: "Stale", color: "var(--stale)" },
+  dark: { label: "Gone dark", color: "var(--dark)" },
+  none: { label: "No site in CDC data", color: "var(--none)" },
+};
+const RANK = { active: 0, stale: 1, dark: 2 };
+const TABLE_ROWS = 100;
+
+const fmt = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-US"));
+const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  data: null,
+  airports: [],
+  countySites: {},   // fips -> [site]
+  results: {},       // fips -> computed county record
+  ranked: [],
+  selected: null,
+  features: [],
+};
+
+init().catch(showError);
+
+async function init() {
+  const [data, airportFile, us] = await Promise.all([
+    fetchJson(DATA_URL),
+    fetchJson(AIRPORTS_URL),
+    fetchJson(MAP_URL),
+  ]);
+  state.data = data;
+  state.airports = airportFile.airports || [];
+
+  for (const s of data.sites) {
+    for (const f of s.county_fips || []) (state.countySites[f] ||= []).push(s);
+  }
+
+  // Default the dropdowns to whatever thresholds the pipeline used.
+  setSelect("f-stale", data.method.stale_days);
+  setSelect("f-dark", data.method.dark_days);
+
+  fillStateFilter();
+  renderStatic();
+  drawMap(us);
+  for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark"]) {
+    $(id).addEventListener("change", update);
+  }
+  $("export").addEventListener("click", exportCsv);
+  update();
+}
+
+async function fetchJson(url) {
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`Could not load ${url} (HTTP ${r.status})`);
+  return r.json();
+}
+
+function showError(err) {
+  console.error(err);
+  $("asof").textContent = "";
+  const box = document.createElement("div");
+  box.className = "error";
+  box.innerHTML = `<b>No data yet.</b> ${escapeHtml(err.message)}.<br>
+    Run <code>python3 scripts/fetch_cdc_data.py</code> to create <code>data/audit_data.json</code>,
+    then commit it. If you opened this file directly from your computer, start a local server
+    instead: <code>python3 -m http.server</code> and visit <code>http://localhost:8000</code>.`;
+  document.querySelector("main").prepend(box);
+}
+
+function setSelect(id, value) {
+  const sel = $(id);
+  if (value == null) return;
+  if (![...sel.options].some((o) => o.value === String(value))) {
+    sel.add(new Option(`${value} days`, String(value)));
+  }
+  sel.value = String(value);
+}
+
+/* ---------------- Core calculation (mirrors the Python pipeline) ---------------- */
+
+function compute(staleDays, darkDays) {
+  const { counties, method } = state.data;
+  const weight = method.airport_weight || 2;
+  const airportsByCounty = {};
+  for (const a of state.airports) {
+    for (const f of a.county_fips) (airportsByCounty[f] ||= []).push(a.code);
+  }
+
+  const siteStatus = (s) =>
+    s.days_since_report <= staleDays ? "active" : s.days_since_report <= darkDays ? "stale" : "dark";
+  for (const s of state.data.sites) s._status = siteStatus(s);
+
+  const results = {};
+  for (const [fips, c] of Object.entries(counties)) {
+    const here = state.countySites[fips] || [];
+    let served = 0;
+    for (const s of here) {
+      if (s._status !== "active" || !s.counts_toward_population) continue;
+      const total = s.county_fips.reduce((t, f) => t + (counties[f]?.population || 0), 0) || 1;
+      served += (s.population_served * c.population) / total;
+    }
+    const coverage = c.population ? Math.min(1, served / c.population) : 0;
+    const status = here.length
+      ? here.map((s) => s._status).sort((a, b) => RANK[a] - RANK[b])[0]
+      : "none";
+    const uncovered = Math.round(c.population * (1 - coverage));
+    const airports = airportsByCounty[fips] || [];
+    results[fips] = {
+      fips,
+      name: c.name,
+      stateName: c.name.split(", ").pop(),
+      population: c.population,
+      status,
+      coverage,
+      uncovered,
+      sitesTotal: here.length,
+      sitesActive: here.filter((s) => s._status === "active").length,
+      sitesStale: here.filter((s) => s._status === "stale").length,
+      sitesDark: here.filter((s) => s._status === "dark").length,
+      lastReport: here.reduce((m, s) => (s.last_date > m ? s.last_date : m), "") || null,
+      airports,
+      score: Math.round(uncovered * (airports.length ? weight : 1)),
+    };
+  }
+  const ranked = Object.values(results)
+    .filter((c) => c.uncovered > 0)
+    .sort((a, b) => b.score - a.score);
+  ranked.forEach((c, i) => (c.rank = i + 1));
+  return { results, ranked };
+}
+
+function summarize(results) {
+  const sites = state.data.sites;
+  const all = Object.values(results);
+  const usPop = all.reduce((t, c) => t + c.population, 0);
+  const covered = all.reduce((t, c) => t + (c.population - c.uncovered), 0);
+  const big = all.filter((c) => c.population >= 500000);
+  const airportsUncovered = new Set();
+  for (const c of all) if (c.airports.length && c.sitesActive === 0) c.airports.forEach((a) => airportsUncovered.add(a));
+  return {
+    sitesTotal: sites.length,
+    active: sites.filter((s) => s._status === "active").length,
+    stale: sites.filter((s) => s._status === "stale").length,
+    dark: sites.filter((s) => s._status === "dark").length,
+    pctCovered: usPop ? covered / usPop : 0,
+    countiesTotal: all.length,
+    countiesNone: all.filter((c) => c.status === "none").length,
+    bigTotal: big.length,
+    bigNoActive: big.filter((c) => c.sitesActive === 0).length,
+    airportsUncovered: [...airportsUncovered].sort(),
+  };
+}
+
+/* ---------------- Rendering ---------------- */
+
+function update() {
+  const staleDays = +$("f-stale").value;
+  let darkDays = +$("f-dark").value;
+  if (darkDays <= staleDays) {
+    darkDays = staleDays + 1;
+  }
+  const { results, ranked } = compute(staleDays, darkDays);
+  state.results = results;
+  state.ranked = ranked;
+  renderStats(summarize(results), staleDays, darkDays);
+  renderBreakdown();
+  paintMap();
+  renderTable();
+}
+
+function filters() {
+  return {
+    st: $("f-state").value,
+    status: $("f-status").value,
+    noActive: $("f-noactive").checked,
+    airport: $("f-airport").checked,
+  };
+}
+
+function matches(c, f) {
+  if (!c) return false;
+  if (f.st && c.stateName !== f.st) return false;
+  if (f.status && c.status !== f.status) return false;
+  if (f.noActive && c.sitesActive > 0) return false;
+  if (f.airport && !c.airports.length) return false;
+  return true;
+}
+
+function renderStatic() {
+  const { data } = state;
+  $("asof").textContent =
+    `CDC data current to ${data.summary.reference_date}. Audit run ${data.generated_at.slice(0, 10)}.`;
+
+  $("legend").innerHTML = Object.entries(STATUS)
+    .map(([, s]) => `<span><i class="swatch" style="background:${s.color}"></i>${s.label}</span>`)
+    .join("") + `<span><i class="swatch" style="background:var(--nodata)"></i>No Census match</span>`;
+
+  const caveats = [
+    ...(data.method.caveats || []),
+    "A county with no site here may still be tested by a local or private program that doesn't report to CDC.",
+    "This tool doesn't test water. It audits the public reporting network.",
+  ];
+  $("caveats").innerHTML = caveats.map((c) => `<li>${escapeHtml(c)}</li>`).join("");
+
+  $("method-note").textContent =
+    `Days are counted from the newest report anywhere in the dataset (${data.summary.reference_date}), ` +
+    `so normal reporting delays don't make every site look late.`;
+
+  const src = data.source;
+  $("sources").innerHTML =
+    `Sources: <a href="${src.nwss_dataset}">CDC NWSS public data</a> · ${escapeHtml(src.census)} · ` +
+    `${escapeHtml(src.airports)}.`;
+}
+
+function renderStats(s, staleDays, darkDays) {
+  const tiles = [
+    { value: pct(1 - s.pctCovered), label: "of Americans live where no active site is watching", alert: true },
+    { value: fmt(s.dark), label: `of ${fmt(s.sitesTotal)} sites have gone dark (silent ${darkDays}+ days)`, alert: true },
+    { value: fmt(s.stale), label: `sites are stale (late by ${staleDays}–${darkDays} days)` },
+    { value: fmt(s.countiesNone), label: `of ${fmt(s.countiesTotal)} counties have never had a CDC site` },
+    { value: `${fmt(s.bigNoActive)} of ${fmt(s.bigTotal)}`, label: "counties of 500,000+ people have no active site", alert: s.bigNoActive > 0 },
+    {
+      value: fmt(s.airportsUncovered.length),
+      label: s.airportsUncovered.length
+        ? `major airports sit in counties with no active site: ${shortList(s.airportsUncovered, 8)}`
+        : "major airports sit in counties with no active site",
+      alert: s.airportsUncovered.length > 0,
+    },
+  ];
+  $("stats").innerHTML = tiles
+    .map((t) => `<div class="stat${t.alert ? " alert" : ""}"><div class="value">${t.value}</div><div class="label">${escapeHtml(t.label)}</div></div>`)
+    .join("");
+}
+
+const SOURCE_LABELS = {
+  State_Territory: "State & territory health departments",
+  CDC_Verily: "CDC contract: Verily",
+  CDC_Biobot: "CDC contract: Biobot",
+  WastewaterSCAN: "WastewaterSCAN (Stanford/Emory)",
+};
+
+function renderBreakdown() {
+  const bySource = {}, byYear = {};
+  for (const s of state.data.sites) {
+    const src = s.source || "unknown";
+    bySource[src] ||= { active: 0, stale: 0, dark: 0 };
+    bySource[src][s._status] += 1;
+    if (s._status === "dark") {
+      const y = s.last_date.slice(0, 4);
+      byYear[y] = (byYear[y] || 0) + 1;
+    }
+  }
+  document.querySelector("#by-source tbody").innerHTML = Object.entries(bySource)
+    .sort((a, b) => b[1].dark - a[1].dark)
+    .map(([src, v]) => `<tr><td>${escapeHtml(SOURCE_LABELS[src] || src)}</td>
+      <td class="num">${fmt(v.active)}</td><td class="num">${fmt(v.stale)}</td><td class="num">${fmt(v.dark)}</td></tr>`)
+    .join("");
+  const max = Math.max(1, ...Object.values(byYear));
+  $("by-year").innerHTML = Object.keys(byYear).sort()
+    .map((y) => `<div class="bar"><span>${y}</span><span class="track"><span class="fill" style="display:block;width:${(100 * byYear[y]) / max}%"></span></span><span class="n">${fmt(byYear[y])}</span></div>`)
+    .join("") || '<p class="note">No sites have gone dark under these cutoffs.</p>';
+}
+
+function shortList(items, n) {
+  return items.length > n ? `${items.slice(0, n).join(", ")} and ${items.length - n} more` : items.join(", ");
+}
+
+function fillStateFilter() {
+  const names = [...new Set(Object.values(state.data.counties).map((c) => c.name.split(", ").pop()))].sort();
+  const sel = $("f-state");
+  for (const n of names) sel.add(new Option(n, n));
+}
+
+/* ---------------- Map ---------------- */
+
+let gCounties, gAirports, path;
+
+function drawMap(us) {
+  const svg = d3.select("#map");
+  path = d3.geoPath();
+  state.features = topojson.feature(us, us.objects.counties).features;
+
+  gCounties = svg.append("g")
+    .selectAll("path")
+    .data(state.features)
+    .join("path")
+    .attr("class", "county")
+    .attr("d", path)
+    .on("mousemove", (event, d) => showTip(event, d.id))
+    .on("mouseleave", hideTip)
+    .on("click", (event, d) => { select(d.id); showTip(event, d.id); });
+
+  svg.append("path")
+    .attr("class", "states")
+    .attr("d", path(topojson.mesh(us, us.objects.states, (a, b) => a !== b)));
+
+  // One marker per county, so JFK/LGA, ORD/MDW etc. share a pin.
+  const byCounty = new Map();
+  for (const a of state.airports) {
+    const f = a.county_fips[0];
+    if (!byCounty.has(f)) byCounty.set(f, []);
+    byCounty.get(f).push(a.code);
+  }
+  const featureById = new Map(state.features.map((f) => [f.id, f]));
+  const pins = [...byCounty]
+    .filter(([f]) => featureById.has(f))
+    .map(([f, codes]) => {
+      const [x, y] = path.centroid(featureById.get(f));
+      return { fips: f, codes, x, y };
+    });
+
+  gAirports = svg.append("g").selectAll("g").data(pins).join("g")
+    .attr("transform", (d) => `translate(${d.x},${d.y})`);
+  gAirports.append("circle").attr("class", "airport").attr("r", 3.5);
+  gAirports.append("text").attr("class", "airport-label").attr("x", 5).attr("y", -4)
+    .text((d) => d.codes.join("/"));
+}
+
+function paintMap() {
+  const f = filters();
+  gCounties
+    .attr("fill", (d) => {
+      const c = state.results[d.id];
+      return c ? STATUS[c.status].color : "var(--nodata)";
+    })
+    .classed("faded", (d) => !matches(state.results[d.id], f))
+    .classed("selected", (d) => d.id === state.selected);
+  gAirports.select("circle")
+    .classed("uncovered", (d) => {
+      const c = state.results[d.fips];
+      return !c || c.sitesActive === 0;
+    });
+}
+
+function showTip(event, fips) {
+  const tip = $("tooltip");
+  const c = state.results[fips];
+  const wrap = document.querySelector(".map-wrap").getBoundingClientRect();
+  if (!c) {
+    tip.innerHTML = `<b>County ${escapeHtml(fips)}</b><div>No matching Census record.</div>`;
+  } else {
+    tip.innerHTML = `
+      <b>${escapeHtml(c.name)}</b>
+      <div style="margin:4px 0 6px"><span class="pill ${c.status}">${STATUS[c.status].label}</span></div>
+      <div class="row"><span>Population</span><span>${fmt(c.population)}</span></div>
+      <div class="row"><span>Covered by active sites</span><span>${pct(c.coverage)}</span></div>
+      <div class="row"><span>Sites (active / stale / dark)</span><span>${c.sitesActive} / ${c.sitesStale} / ${c.sitesDark}</span></div>
+      <div class="row"><span>Last report</span><span>${c.lastReport || "never"}</span></div>
+      ${c.airports.length ? `<div class="row"><span>Airports</span><span>${c.airports.join(", ")}</span></div>` : ""}
+      ${c.rank ? `<div class="row"><span>Blind-spot rank</span><span>#${fmt(c.rank)}</span></div>` : ""}`;
+  }
+  tip.hidden = false;
+  let x = event.clientX - wrap.left + 14;
+  let y = event.clientY - wrap.top + 14;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  if (x + w > wrap.width) x = Math.max(0, x - w - 28);
+  if (y + h > wrap.height) y = Math.max(0, y - h - 28);
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+}
+
+function hideTip() { $("tooltip").hidden = true; }
+
+function select(fips) {
+  state.selected = state.selected === fips ? null : fips;
+  paintMap();
+  document.querySelectorAll("#ranked tbody tr").forEach((tr) =>
+    tr.classList.toggle("selected", tr.dataset.fips === state.selected));
+}
+
+/* ---------------- Table + export ---------------- */
+
+function filteredRanked() {
+  const f = filters();
+  return state.ranked.filter((c) => matches(c, f));
+}
+
+function renderTable() {
+  const rows = filteredRanked();
+  const tbody = document.querySelector("#ranked tbody");
+  tbody.innerHTML = rows.slice(0, TABLE_ROWS).map((c) => `
+    <tr data-fips="${c.fips}"${c.fips === state.selected ? ' class="selected"' : ""}>
+      <td>${c.rank}</td>
+      <td>${escapeHtml(c.name)}</td>
+      <td class="num">${fmt(c.population)}</td>
+      <td><span class="pill ${c.status}">${STATUS[c.status].label}</span></td>
+      <td class="num">${pct(c.coverage)}</td>
+      <td class="num">${fmt(c.uncovered)}</td>
+      <td>${c.lastReport || "never"}</td>
+      <td>${c.airports.join(", ")}</td>
+    </tr>`).join("");
+  tbody.querySelectorAll("tr").forEach((tr) =>
+    tr.addEventListener("click", () => {
+      select(tr.dataset.fips);
+      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+  $("table-count").textContent = rows.length > TABLE_ROWS
+    ? `Showing the top ${TABLE_ROWS} of ${fmt(rows.length)} counties. Download the CSV for all of them.`
+    : `${fmt(rows.length)} counties match.`;
+}
+
+function exportCsv() {
+  const rows = filteredRanked();
+  const head = ["rank", "fips", "county", "population", "status", "coverage_pct",
+    "people_not_covered", "sites_active", "sites_stale", "sites_dark", "last_report", "airports"];
+  const lines = [head.join(",")];
+  for (const c of rows) {
+    lines.push([
+      c.rank, c.fips, c.name, c.population, STATUS[c.status].label, Math.round(c.coverage * 100),
+      c.uncovered, c.sitesActive, c.sitesStale, c.sitesDark, c.lastReport || "", c.airports.join(" "),
+    ].map(csvCell).join(","));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  const scope = ($("f-state").value || "US").replace(/\s+/g, "_");
+  a.href = URL.createObjectURL(blob);
+  a.download = `wastewater_blind_spots_${scope}_${state.data.summary.reference_date}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function csvCell(v) {
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
