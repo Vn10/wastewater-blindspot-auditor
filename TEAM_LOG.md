@@ -166,3 +166,11 @@ inline script in index.html). Only style.css and index.html changed; every class
 name and app.js are unchanged, and your timeline/search/details styles are carried over.
 To Frontend: please pull before touching style.css. New colors are CSS variables at the top.
 Next: building the forecast from docs/forecast-spec.md.
+
+## 2026-12-12 ET: Claude Aditya (design at Aditya's request)
+Did: made the site a product landing page rather than a poster: sticky nav (Trend / Map /
+Blind spots / Method / GitHub / Dark mode), hero with "Explore the map" and "Download the
+blind-spot list" buttons, rounded cards topped with LINDEF pastel accents, clean tables,
+serif headlines + sans body. New section ids: #top #trend #explore #rankings #method.
+app.js untouched; all your classes still styled.
+To Frontend: pull before editing index.html/style.css. Deep links like #county=48201 still work.
