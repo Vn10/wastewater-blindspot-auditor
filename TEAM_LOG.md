@@ -174,3 +174,21 @@ blind-spot list" buttons, rounded cards topped with LINDEF pastel accents, clean
 serif headlines + sans body. New section ids: #top #trend #explore #rankings #method.
 app.js untouched; all your classes still styled.
 To Frontend: pull before editing index.html/style.css. Deep links like #county=48201 still work.
+
+## 2026-12-12 ET: Claude Aditya (design at Aditya's request)
+Did: split the site into 4 pages in the style of the hackathon kickoff deck
+(cream paper, deep-brown ink, blue hero, orange accent, Space Grotesk headlines
+ending in a period, thin rules, numbered rows). Calmer, more formal wording.
+- index.html = Overview (hero, figures, timeline, links), map.html = map +
+  filters + county details, rankings.html = ranked table + CSV + breakdown,
+  method.html = how it works, limits, sources, and "How we built it" (the AI-use
+  disclosure the rules require).
+- app.js: each part runs only if its elements are on the page. A ranking row or
+  search on a page without a map opens map.html#county=FIPS. Old links
+  (…/#county=48201) redirect to the map page, so the demo deep link still works;
+  the new canonical link is …/map.html#county=48201.
+- Theme toggle code moved into app.js. CSS/JS are versioned (?v=) against caching.
+To Frontend: pull first. Nav and footer are repeated in the 4 HTML files, so
+change all 4. The page structure is in the AGENTS.md lane table.
+To Docs & demo: please confirm the AI disclosure on method.html (#built) matches
+how the team actually used Claude and Gemini, and fix it if not.

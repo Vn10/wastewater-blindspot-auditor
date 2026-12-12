@@ -52,11 +52,16 @@ const state = {
 
 init().catch(showError);
 
+// The site is several pages sharing this script. Each part below runs only if
+// its elements are on the current page.
 async function init() {
+  // Old single-page links (…/#county=48201) now live on the map page.
+  if (!$("map") && /(^#|&)county=/.test(location.hash)) return location.replace(`map.html${location.hash}`);
+  const hasMap = !!$("map");
   const [data, airportFile, us] = await Promise.all([
     fetchJson(DATA_URL),
     fetchJson(AIRPORTS_URL),
-    fetchJson(MAP_URL),
+    hasMap ? fetchJson(MAP_URL) : null,
   ]);
   state.data = data;
   state.airports = airportFile.airports || [];
@@ -66,23 +71,25 @@ async function init() {
   }
 
   // Default the dropdowns to whatever thresholds the pipeline used.
-  setSelect("f-stale", data.method.stale_days);
-  setSelect("f-dark", data.method.dark_days);
-
-  fillStateFilter();
-  fillSearch();
-  renderStatic();
-  renderTimeline();
-  drawMap(us);
-  const startCounty = readHash();
-  for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark"]) {
-    $(id).addEventListener("change", update);
+  const hasControls = !!$("f-stale");
+  if (hasControls) {
+    setSelect("f-stale", data.method.stale_days);
+    setSelect("f-dark", data.method.dark_days);
+    fillStateFilter();
   }
-  $("export").addEventListener("click", exportCsv);
-  $("f-search").addEventListener("change", onSearch);
-  $("f-search").addEventListener("keydown", (e) => { if (e.key === "Enter") onSearch(); });
-  $("d-close").addEventListener("click", closeDetails);
-  $("d-share").addEventListener("click", copyLink);
+  if ($("f-search")) fillSearch();
+  renderStatic();
+  if ($("timeline")) renderTimeline();
+  if (hasMap) drawMap(us);
+  const startCounty = hasControls ? readHash() : null;
+  for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark"]) {
+    $(id)?.addEventListener("change", update);
+  }
+  $("export")?.addEventListener("click", exportCsv);
+  $("f-search")?.addEventListener("change", onSearch);
+  $("f-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") onSearch(); });
+  $("d-close")?.addEventListener("click", closeDetails);
+  $("d-share")?.addEventListener("click", copyLink);
   update();
   if (startCounty && (shapeRecord(startCounty))) openCounty(startCounty, { scroll: true });
 }
@@ -95,7 +102,8 @@ async function fetchJson(url) {
 
 function showError(err) {
   console.error(err);
-  $("asof").textContent = "";
+  if ($("asof")) $("asof").textContent = "";
+  if (!document.querySelector("main")) return;
   const box = document.createElement("div");
   box.className = "error";
   box.innerHTML = `<b>No data yet.</b> ${escapeHtml(err.message)}.<br>
@@ -192,20 +200,20 @@ function summarize(results) {
 /* ---------------- Rendering ---------------- */
 
 function update() {
-  const staleDays = +$("f-stale").value;
-  let darkDays = +$("f-dark").value;
+  const staleDays = +($("f-stale")?.value ?? state.data.method.stale_days);
+  let darkDays = +($("f-dark")?.value ?? state.data.method.dark_days);
   if (darkDays <= staleDays) {
     darkDays = staleDays + 1;
   }
   const { results, ranked } = compute(staleDays, darkDays);
   state.results = results;
   state.ranked = ranked;
-  renderStats(summarize(results), staleDays, darkDays);
-  renderBreakdown();
-  paintMap();
-  renderTable();
-  if (state.selected) renderDetails();
-  writeHash();
+  if ($("stats")) renderStats(summarize(results), staleDays, darkDays);
+  if ($("by-source")) renderBreakdown();
+  if (gCounties) paintMap();
+  if ($("ranked")) renderTable();
+  if (state.selected && $("details")) renderDetails();
+  if ($("f-stale")) writeHash();
 }
 
 // Record to show for a map shape: the county itself, or a combination of the
@@ -243,10 +251,10 @@ function shapeIsSelected(id) {
 
 function filters() {
   return {
-    st: $("f-state").value,
-    status: $("f-status").value,
-    noActive: $("f-noactive").checked,
-    airport: $("f-airport").checked,
+    st: $("f-state")?.value || "",
+    status: $("f-status")?.value || "",
+    noActive: !!$("f-noactive")?.checked,
+    airport: !!$("f-airport")?.checked,
   };
 }
 
@@ -261,10 +269,10 @@ function matches(c, f) {
 
 function renderStatic() {
   const { data } = state;
-  $("asof").textContent =
+  if ($("asof")) $("asof").textContent =
     `CDC data current to ${data.summary.reference_date}. Audit run ${data.generated_at.slice(0, 10)}.`;
 
-  $("legend").innerHTML = Object.entries(STATUS)
+  if ($("legend")) $("legend").innerHTML = Object.entries(STATUS)
     .map(([, s]) => `<span><i class="swatch" style="background:${s.color}"></i>${s.label}</span>`)
     .join("");
 
@@ -273,21 +281,21 @@ function renderStatic() {
     "A county with no site here may still be tested by a local or private program that doesn't report to CDC.",
     "This tool doesn't test water. It audits the public reporting network.",
   ];
-  $("caveats").innerHTML = caveats.map((c) => `<li>${escapeHtml(c)}</li>`).join("");
+  if ($("caveats")) $("caveats").innerHTML = caveats.map((c) => `<li>${escapeHtml(c)}</li>`).join("");
 
-  $("method-note").textContent =
+  if ($("method-note")) $("method-note").textContent =
     `Days are counted from the newest report anywhere in the dataset (${data.summary.reference_date}), ` +
     `so normal reporting delays don't make every site look late.`;
 
   const src = data.source;
-  $("sources").innerHTML =
+  if ($("sources")) $("sources").innerHTML =
     `Sources: <a href="${src.nwss_dataset}">CDC NWSS public data</a> · ${escapeHtml(src.census)} · ` +
     `${escapeHtml(src.airports)}.`;
 }
 
 function renderStats(s, staleDays, darkDays) {
   const tiles = [
-    { value: pct(1 - s.pctCovered), label: "of Americans live where no active site is watching", alert: true },
+    { value: pct(1 - s.pctCovered), label: "of Americans are not covered by an active testing site", alert: true },
     { value: fmt(s.dark), label: `of ${fmt(s.sitesTotal)} sites have gone dark (silent ${darkDays}+ days)`, alert: true },
     { value: fmt(s.stale), label: `sites are stale (late by ${staleDays}–${darkDays} days)` },
     { value: fmt(s.countiesNone), label: `of ${fmt(s.countiesTotal)} counties have never had a CDC site` },
@@ -515,6 +523,7 @@ function highlightSelection() {
 
 function openCounty(fips, { scroll = false } = {}) {
   if (!shapeRecord(fips)) return;
+  if (!$("map")) { location.href = `map.html#county=${fips}`; return; }  // e.g. a row on the rankings page
   state.selected = fips;
   highlightSelection();
   renderDetails();
@@ -697,3 +706,23 @@ function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, (ch) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
+
+/* ---------------- Theme toggle (every page) ---------------- */
+
+(function themeToggle() {
+  const btn = $("theme-toggle");
+  if (!btn) return;
+  const sync = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    btn.textContent = dark ? "Light" : "Dark";
+    btn.setAttribute("aria-pressed", String(dark));
+  };
+  btn.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    if (dark) document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    localStorage.setItem("theme", dark ? "dark" : "light");
+    sync();
+  });
+  sync();
+})();
