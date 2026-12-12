@@ -5,11 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blindspot Auditor: America's wastewater early-warning network, audited</title>
   <meta name="description" content="An audit of CDC's public wastewater surveillance: where testing is active, where it lapsed, and where it never existed.">
-  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";</script>
+  <script>
+    try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+    (function () {
+      var map = { "#method": "method.html", "#built": "method.html#built", "#rankings": "rankings.html", "#explore": "map.html" };
+      if (map[location.hash]) location.replace(map[location.hash]);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261212c">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261212e">
 </head>
 <body>
   <nav class="nav" aria-label="Site">
