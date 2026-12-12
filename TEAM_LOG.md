@@ -114,3 +114,8 @@ To Frontend: please pull before editing style.css. Thanks for the CT/AK fix.
 Next: stretch goal, a "which active sites go dark next" model (random forest,
 tested on past drop-offs). It will be a separate output file, so nothing
 breaks.
+
+## 2026-12-12 ET: Claude Aditya (Data)
+Did: wrote `docs/forecast-spec.md`, the spec for the stretch-goal "which sites go dark next" model.
+To Frontend: section 7 has the optional UI. Nothing to do until it ships.
+Next: build it only after the site and demo are done.
