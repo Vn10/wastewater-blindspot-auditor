@@ -8,8 +8,7 @@
 
 ## Quick Demo Bookmarks
 
-- **Overview (start here):** https://vn10.github.io/wastewater-blindspot-auditor/
-- **Product landing page (optional opener / leave-behind):** https://vn10.github.io/wastewater-blindspot-auditor/landing/
+- **Home / Overview (start here):** https://vn10.github.io/wastewater-blindspot-auditor/
 - **Map — Houston (#1 coverage gap):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201
 - **Map — Broward / FLL (#3, 100% dark):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=12011
 - **Map — Hillsborough / TPA (#5, 100% dark):** https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=12057

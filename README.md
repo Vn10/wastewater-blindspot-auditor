@@ -8,8 +8,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Pipeline-Python_3.8%2B_Stdlib-1d1d1f)](#2-refresh-the-data-pipeline)
 
 **Explore the live app:**
-[Landing page](https://vn10.github.io/wastewater-blindspot-auditor/landing/) ·
-[Overview](https://vn10.github.io/wastewater-blindspot-auditor/) ·
+[Home / Overview](https://vn10.github.io/wastewater-blindspot-auditor/) ·
 [Interactive Map](https://vn10.github.io/wastewater-blindspot-auditor/map.html) ·
 [Houston (#1 Gap)](https://vn10.github.io/wastewater-blindspot-auditor/map.html#county=48201) ·
 [Coverage Gaps & CSV](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html) ·
@@ -86,13 +85,12 @@ Ranked by `uncovered_population × 2` for counties with a major passenger airpor
 
 ## Site pages & features
 
-1. **[Landing page (`landing/`)](https://vn10.github.io/wastewater-blindspot-auditor/landing/):** Single-page product overview pulling live figures directly from `data/audit_data.json`.
-2. **[Overview (`index.html`)](https://vn10.github.io/wastewater-blindspot-auditor/):** Headline stat tiles and the **"After the headlines."** monthly reporting timeline (2020–Nov 2026).
-3. **[Map (`map.html`)](https://vn10.github.io/wastewater-blindspot-auditor/map.html):** Interactive D3 + `us-atlas` county map with 51 major airport hubs, autocomplete county search, live 30/60-day threshold controls, state/status/airport filters, per-county site details panel (program, status, pathogens, population served, last report, days silent), and shareable deep links (`map.html#county=48201`). Handles post-2022 Connecticut planning regions and Alaska Chugach/Copper River crosswalks (zero grey counties).
-4. **[Coverage gaps (`rankings.html`)](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html):** Ranked county table, **Who stopped reporting** and **When they went dark** breakdowns, and one-click **Download CSV** for the active filter.
-5. **[Two-Week Forecast (`forecast.html`)](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html):** Random-forest forecast of each county's CDC wastewater viral activity level (WVAL, dataset `atcp-73re`) two weeks ahead for COVID-19, flu A, and RSV; untested counties are estimated from neighbors within 250 km. Validated on held-out weeks after `2025-07-01` (1,000× county-cluster bootstrap CIs): **6% lower error** than "same as now" on tested counties (95% CI 5.2–6.7%, direction right **76%** of the time); for untested counties only **1.8%** better than the neighbor average (CI −0.1 to 3.6%), so **not clearly better** — and the page states that openly.
-6. **[Method (`method.html`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html):** Step-by-step audit method, explicit limitations, data citations, and AI-use disclosure (`#built`).
-7. **Daily Watchdog (`.github/workflows/refresh-data.yml`):** Automated daily cron at `11:17 UTC` refreshing `data/audit_data.json`, `data/blind_spots.csv`, and `data/spread.json`.
+1. **[Home / Overview (`index.html`)](https://vn10.github.io/wastewater-blindspot-auditor/):** Apple-style product landing page with live headline figures, the **"After the headlines"** monthly reporting chart, 6-card feature bento, dark coverage-gap waffle & Houston spotlight, dark mode, and scroll-phased reveals.
+2. **[Map (`map.html`)](https://vn10.github.io/wastewater-blindspot-auditor/map.html):** Interactive D3 + `us-atlas` county map with 51 major airport hubs, autocomplete county search, live 30/60-day threshold controls, state/status/airport filters, per-county site details panel (program, status, pathogens, population served, last report, days silent), and shareable deep links (`map.html#county=48201`). Handles post-2022 Connecticut planning regions and Alaska Chugach/Copper River crosswalks (zero grey counties).
+3. **[Coverage gaps (`rankings.html`)](https://vn10.github.io/wastewater-blindspot-auditor/rankings.html):** Ranked county table, **Who stopped reporting** and **When they went dark** breakdowns, and one-click **Download CSV** for the active filter.
+4. **[Two-Week Forecast (`forecast.html`)](https://vn10.github.io/wastewater-blindspot-auditor/forecast.html):** Random-forest forecast of each county's CDC wastewater viral activity level (WVAL, dataset `atcp-73re`) two weeks ahead for COVID-19, flu A, and RSV; untested counties are estimated from neighbors within 250 km. Validated on held-out weeks after `2025-07-01` (1,000× county-cluster bootstrap CIs): **6% lower error** than "same as now" on tested counties (95% CI 5.2–6.7%, direction right **76%** of the time); for untested counties only **1.8%** better than the neighbor average (CI −0.1 to 3.6%), so **not clearly better** — and the page states that openly.
+5. **[Method (`method.html`)](https://vn10.github.io/wastewater-blindspot-auditor/method.html):** Step-by-step audit method, explicit limitations, data citations, and AI-use disclosure (`#built`).
+6. **Daily Watchdog (`.github/workflows/refresh-data.yml`):** Automated daily cron at `11:17 UTC` refreshing `data/audit_data.json`, `data/blind_spots.csv`, and `data/spread.json`.
 
 ---
 
@@ -108,7 +106,7 @@ python3 -m http.server 8000
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000/` (or `/landing/`, `/map.html`, `/rankings.html`, `/forecast.html`, `/slides/`).
+Open `http://localhost:8000/` (or `/map.html`, `/rankings.html`, `/forecast.html`, `/method.html`, `/slides/`).
 
 ### 2. Refresh the data pipeline
 
@@ -157,13 +155,12 @@ cd scripts && python3 test_forecast_spread.py   # requires numpy
 
 ```text
 .
-├── index.html                        # Overview page (hero, headline figures, timeline)
+├── index.html                        # Apple-style product landing & overview page (live CDC data)
 ├── map.html                          # Interactive county map, search, filters, site details
 ├── rankings.html                     # Ranked coverage gaps, program/year breakdowns, CSV export
 ├── forecast.html / forecast.js       # Two-week county WVAL forecast page
 ├── method.html                       # Methodology, caveats, citations, AI-use disclosure (#built)
-├── app.js / style.css                # Shared page logic, live cutoffs, dark mode
-├── landing/index.html                # Single-page product landing page (self-contained, live data)
+├── app.js / style.css / motion.js    # Shared page logic, Apple design tokens, scroll-phase reveals
 ├── slides/                           # 7-slide HTML presentation (with 1:50 timer) + Markdown mirror
 ├── scripts/
 │   ├── fetch_cdc_data.py             # Zero-dependency Python CDC + Census + airport pipeline
