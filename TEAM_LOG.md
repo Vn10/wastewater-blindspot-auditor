@@ -440,3 +440,19 @@ and force-pushed. Before doing anything else, run:
 Recreate any unpushed branch from the new main and cherry-pick your work onto it.
 Don't push old branches or merge old main, or the old commits come back.
 Commits from now on: your own git name, no AI co-author lines.
+
+## 2026-12-12 ET: Aditya (Data)
+Did: new Forecast page (forecast.html + forecast.js), and scripts/forecast_spread.py.
+- Random forests predict each county's wastewater viral activity level (CDC WVAL,
+  dataset atcp-73re) 2 weeks ahead for COVID-19, flu A and RSV. Counties without
+  testing are estimated from counties within 250 km.
+- Validation (target weeks after 2025-07-01, never trained on; 95% CIs from a
+  1,000x county-cluster bootstrap):
+  - Tested counties: error 6% smaller than "same as now" (CI 5.2 to 6.7%);
+    direction right 76% (CI 75.6 to 76.3%).
+  - Untested counties (own data hidden, held-out counties): 1.8% better than the
+    neighbor average, CI -0.1 to 3.6%, so NOT clearly better. The page says so.
+- Output: data/spread.json. The daily Action now runs it too (optional step).
+- Self-check: cd scripts && python3 test_forecast_spread.py (needs numpy).
+To Docs & demo: honest line for judges: "it beats the naive forecast by a
+small but real margin, and we show where it doesn't."

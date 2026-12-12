@@ -412,3 +412,9 @@ table.mini { margin-top: 14px; border: 1px solid var(--rule); border-radius: 14p
   .btn, .rows li, tbody tr { transition: none; }
 }
 #ranked td, #d-sites td { white-space: nowrap; }
+
+/* Forecast map (forecast.html) */
+#fx-map { width: 100%; height: auto; display: block; }
+#fx-map .county { stroke: var(--bg); stroke-width: .3; }
+#fx-map .county:hover { stroke: var(--ink); stroke-width: 1.3; }
+#fx-map .states { fill: none; stroke: var(--bg); stroke-width: 1.1; pointer-events: none; }
