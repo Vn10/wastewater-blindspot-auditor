@@ -9,6 +9,7 @@
 const MAP_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json";
 const DATA_URL = "data/audit_data.json";
 const AIRPORTS_URL = "data/major_airports.json";
+const FORECAST_URL = "data/forecast.json"; // optional: Data's "which sites go dark next" model
 
 const STATUS = {
   active: { label: "Active", color: "var(--active)" },
@@ -69,12 +70,14 @@ async function init() {
     return location.replace(OLD_SECTIONS[section]);
   }
   const hasMap = !!$("map");
-  const [data, airportFile, us] = await Promise.all([
+  const [data, airportFile, us, forecast] = await Promise.all([
     fetchJson(DATA_URL),
     fetchJson(AIRPORTS_URL),
     hasMap ? fetchJson(MAP_URL) : null,
+    fetchJson(FORECAST_URL).catch(() => null), // missing file = no forecast UI
   ]);
   state.data = data;
+  state.forecast = forecast && forecast.sites && forecast.counties ? forecast : null;
   state.airports = airportFile.airports || [];
 
   for (const s of data.sites) {
@@ -89,11 +92,12 @@ async function init() {
     fillStateFilter();
   }
   if ($("f-search")) fillSearch();
+  if (state.forecast) setupForecast();
   renderStatic();
   if ($("timeline")) renderTimeline();
   if (hasMap) drawMap(us);
   const startCounty = hasControls ? readHash() : null;
-  for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark"]) {
+  for (const id of ["f-state", "f-status", "f-noactive", "f-airport", "f-stale", "f-dark", "f-risk"]) {
     $(id)?.addEventListener("change", update);
   }
   $("export")?.addEventListener("click", exportCsv);
@@ -283,9 +287,7 @@ function renderStatic() {
   if ($("asof")) $("asof").textContent =
     `CDC data current to ${data.summary.reference_date}. Audit run ${data.generated_at.slice(0, 10)}.`;
 
-  if ($("legend")) $("legend").innerHTML = Object.entries(STATUS)
-    .map(([, s]) => `<span><i class="swatch" style="background:${s.color}"></i>${s.label}</span>`)
-    .join("");
+  renderLegend();
 
   const caveats = [
     ...(data.method.caveats || []),
@@ -482,10 +484,12 @@ function paintMap() {
   gCounties
     .attr("fill", (d) => {
       const c = shapeRecord(d.id);
-      return c ? STATUS[c.status].color : "var(--nodata)";
+      if (!c) return "var(--nodata)";
+      return riskOn() ? riskColor(riskFor(d.id)) : STATUS[c.status].color;
     })
     .classed("faded", (d) => !matches(shapeRecord(d.id), f))
     .classed("selected", (d) => shapeIsSelected(d.id));
+  renderLegend();
   gAirports.select("circle")
     .classed("uncovered", (d) => {
       const c = shapeRecord(d.fips);
@@ -509,6 +513,7 @@ function showTip(event, fips) {
       <div class="row"><span>Last report</span><span>${c.lastReport || "never"}</span></div>
       ${c.airports.length ? `<div class="row"><span>Airports</span><span>${c.airports.join(", ")}</span></div>` : ""}
       ${c.rank && isFinite(c.rank) ? `<div class="row"><span>Blind-spot rank</span><span>#${fmt(c.rank)}</span></div>` : ""}
+      ${state.forecast ? `<div class="row"><span>Expected to lose coverage, 90 days</span><span>${fmt(riskFor(fips).people)}</span></div>` : ""}
       ${c.shapeNote ? `<div class="tip-note">Map outline predates 2022. Figures are for ${escapeHtml(c.parts.map((p) => p.name.split(", ")[0]).join(" and "))}.</div>` : ""}`;
   }
   tip.hidden = false;
@@ -588,8 +593,9 @@ function renderDetails() {
         <td>${escapeHtml(s.first_date || "–")}</td>
         <td>${escapeHtml(s.last_date)}</td>
         <td class="num">${fmt(s.days_since_report)}</td>
+        ${state.forecast ? `<td class="num">${siteChance(s)}</td>` : ""}
       </tr>`).join("")
-    : `<tr><td colspan="8">No CDC wastewater site has ever reported from here.</td></tr>`;
+    : `<tr><td colspan="${state.forecast ? 9 : 8}">No CDC wastewater site has ever reported from here.</td></tr>`;
 
   const notes = [];
   if (!sites.length) notes.push("It may still be covered by local or private testing that doesn't report to CDC.");
@@ -632,6 +638,7 @@ function writeHash() {
   }
   if ($("f-noactive").checked) p.set("noactive", "1");
   if ($("f-airport").checked) p.set("airport", "1");
+  if (riskOn()) p.set("risk", "1");
   const hash = p.toString();
   history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search);
 }
@@ -646,6 +653,7 @@ function readHash() {
   }
   $("f-noactive").checked = p.get("noactive") === "1";
   $("f-airport").checked = p.get("airport") === "1";
+  if ($("f-risk")) $("f-risk").checked = p.get("risk") === "1";
   return p.get("county");
 }
 
@@ -658,6 +666,100 @@ async function copyLink() {
     window.prompt("Copy this link:", location.href);
   }
   setTimeout(() => (btn.textContent = "Copy link"), 1800);
+}
+
+/* ---------------- Forecast: chance of going dark (optional) ----------------
+ * Shown only when data/forecast.json exists (see docs/forecast-spec.md).
+ * Wording rule from the spec: "chance", never "will".
+ */
+
+const RISK_BINS = [1, 10000, 50000, 200000]; // expected people losing coverage
+const RISK_COLORS = [
+  "var(--none)",
+  "color-mix(in srgb, var(--dark) 22%, var(--panel))",
+  "color-mix(in srgb, var(--dark) 45%, var(--panel))",
+  "color-mix(in srgb, var(--dark) 72%, var(--panel))",
+  "var(--dark)",
+];
+
+function riskOn() { return !!(state.forecast && $("f-risk")?.checked); }
+
+// Expected people losing coverage for a county or an old map shape.
+function riskFor(fips) {
+  const codes = state.data.counties[fips] ? [fips] : SHAPE_TO_DATA[fips] || [fips];
+  let people = 0, sites = 0;
+  for (const f of codes) {
+    const r = state.forecast?.counties?.[f];
+    if (r) { people += r.expected_people_losing_coverage || 0; sites += r.sites_at_risk || 0; }
+  }
+  return { people, sites };
+}
+
+function riskColor(r) {
+  let i = 0;
+  while (i < RISK_BINS.length && r.people >= RISK_BINS[i]) i++;
+  return RISK_COLORS[i];
+}
+
+function siteChance(s) {
+  const p = state.forecast?.sites?.[s.site_id]?.p_dark_90d;
+  return s._status === "active" && p != null ? pct(p) : "–";
+}
+
+function setupForecast() {
+  const f = state.forecast;
+  // Map page: a toggle beside the other filters, and a note on how good the model is.
+  if ($("f-airport") && $("legend")) {
+    const label = document.createElement("label");
+    label.className = "check";
+    label.innerHTML = `<input type="checkbox" id="f-risk"> At risk of going dark (next ${f.horizon_days || 90} days)`;
+    $("f-airport").closest("label").after(label);
+    const note = document.createElement("p");
+    note.className = "note";
+    note.id = "risk-note";
+    note.hidden = true;
+    note.textContent = forecastNote(f);
+    $("legend").after(note);
+  }
+  // Extra columns, filled in by renderDetails / renderTable.
+  const addTh = (table, text) => {
+    const tr = document.querySelector(`#${table} thead tr`);
+    if (!tr) return;
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.className = "num";
+    th.textContent = text;
+    tr.appendChild(th);
+  };
+  addTh("d-sites", "Chance of going dark, 90 days");
+  addTh("ranked", "Expected to lose coverage, 90 days");
+}
+
+function forecastNote(f) {
+  const m = f.model || {};
+  const kind = { random_forest: "random-forest", logistic: "logistic-regression", rule: "rule-based" }[m.kind] || "statistical";
+  const parts = [
+    `Shaded by expected people losing coverage in the next ${f.horizon_days || 90} days: each active site's chance of going dark times the people it covers. These are chances, not predictions about any one site.`,
+  ];
+  if (m.trained_on && m.tested_on) parts.push(`A ${kind} model trained on ${m.trained_on} and checked on ${m.tested_on}, a period it never saw.`);
+  if (m.pr_auc != null && m.baseline_pr_auc != null) {
+    parts.push(`On that test period it scored ${m.pr_auc.toFixed(2)} on PR-AUC (higher is better at picking out the sites that went dark), against ${m.baseline_pr_auc.toFixed(2)} for a simple rule.`);
+  }
+  return parts.join(" ");
+}
+
+function renderLegend() {
+  if (!$("legend")) return;
+  if (riskOn()) {
+    const labels = ["None expected", "Under 10,000", "10,000–50,000", "50,000–200,000", "200,000 or more"];
+    $("legend").innerHTML = `<span><b>Expected people losing coverage:</b></span>` + RISK_COLORS
+      .map((c, i) => `<span><i class="swatch" style="background:${c}"></i>${labels[i]}</span>`).join("");
+  } else {
+    $("legend").innerHTML = Object.entries(STATUS)
+      .map(([, s]) => `<span><i class="swatch" style="background:${s.color}"></i>${s.label}</span>`)
+      .join("");
+  }
+  if ($("risk-note")) $("risk-note").hidden = !riskOn();
 }
 
 /* ---------------- Table + export ---------------- */
@@ -680,6 +782,7 @@ function renderTable() {
       <td class="num">${fmt(c.uncovered)}</td>
       <td>${c.lastReport || "never"}</td>
       <td>${c.airports.join(", ")}</td>
+      ${state.forecast ? `<td class="num">${fmt(riskFor(c.fips).people)}</td>` : ""}
     </tr>`).join("");
   tbody.querySelectorAll("tr").forEach((tr) =>
     tr.addEventListener("click", () => openCounty(tr.dataset.fips, { scroll: true })));
@@ -692,11 +795,13 @@ function exportCsv() {
   const rows = filteredRanked();
   const head = ["rank", "fips", "county", "population", "status", "coverage_pct",
     "people_not_covered", "sites_active", "sites_stale", "sites_dark", "last_report", "airports"];
+  if (state.forecast) head.push("expected_people_losing_coverage_90d");
   const lines = [head.join(",")];
   for (const c of rows) {
     lines.push([
       c.rank, c.fips, c.name, c.population, STATUS[c.status].label, Math.round(c.coverage * 100),
       c.uncovered, c.sitesActive, c.sitesStale, c.sitesDark, c.lastReport || "", c.airports.join(" "),
+      ...(state.forecast ? [Math.round(riskFor(c.fips).people)] : []),
     ].map(csvCell).join(","));
   }
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });
