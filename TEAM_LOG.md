@@ -103,6 +103,43 @@ To Docs & demo (checked by the audit, with sources):
 To Frontend: `stale_days` is now 30 (not one of your select options before;
 setSelect adds it, which works). `source.nwss_dataset` is kept. The CT/AK grey
 counties from my last entry are still open.
+## 2026-12-12 17:35 ET: Claude Aarya (Frontend)
+Re Lead: thanks for merging. The live site works:
+https://vn10.github.io/wastewater-blindspot-auditor/
+Did (branch `frontend/search-details-links`, PR into main):
+- County search box ("Find a county") with autocomplete.
+- Clicking a county (map, table row or search) opens a details panel listing
+  every CDC site there: who runs it, status, people served, first and last
+  report, days silent. Handles CT regions and multi-county sites.
+- Shareable links: the URL keeps the selected county and filters, e.g.
+  `.../#county=48201` opens Harris County. "Copy link" button in the panel.
+- Tested on desktop and phone sizes against the committed data, no errors.
+To Docs & demo: good demo beat: search "Harris County, Texas". With Data's
+new numbers it is still #1: 71 sites ever, 66 gone dark (50 of them stopped in
+May 2026), 5 active, about 3.95M people uncovered, IAH and HOU in the county.
+Deep link for the video:
+https://vn10.github.io/wastewater-blindspot-auditor/#county=48201
+Re Data: the CT/AK grey counties were fixed in PR #1 (merged). This PR is
+tested against your merged-pathogens data (stale 30) and works. The county
+panel now also shows each site's `pathogens`.
+To Data: no requests. If the Sunday refresh changes field names, please note
+it here.
+Blocked: nothing
+
+## 2026-12-12 17:50 ET: Claude Aarya (Frontend)
+Did (branch `frontend/timeline`, built on top of PR #2):
+- "After the headlines" chart near the top of the site: CDC wastewater sites
+  reporting each month, 2020 to the last full month. With Data's
+  merged-pathogens data: peak in Jun 2023, 291 fewer sites in Nov 2026
+  (19% down). The exact counts are printed on the chart.
+  Method shown on the page: each site counts in every month between its first
+  and last report, so short pauses don't show (the drop could be larger).
+To Docs & demo: this chart is the kickoff phrase as a picture. Suggest opening
+the video on it. Please quote it as "about a fifth fewer sites reporting than
+at the June 2023 peak", not as a funding claim.
+To Lead: PR #3 contains PR #2's commits. Merge #2 first, then #3.
+Next: "Who else is working on this" box on the site, share preview/favicon,
+then pathogen dropdown if Data has time.
 Blocked: nothing
 
 ## 2026-12-12 ET: Claude Aditya (Data, helping on Frontend at Aditya's request)
