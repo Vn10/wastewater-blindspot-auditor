@@ -11,6 +11,10 @@ In accordance with the hackathon rules, here is a transparent account of how our
 - **Gemini (Google)** — used as a documentation, verification, and presentation assistant for:
   - Cross-checking headline metrics against `data/audit_data.json` and `data/blind_spots.csv` (for example, verifying Harris County's exact monthly drop-off counts: 50 in May 2026 + 13 in August 2026).
   - Drafting `README.md`, `DEMO.md`, `AI_USAGE.md`, `SUBMISSION.md`, and the presentation deck (`slides/`), and building the root product landing page (`index.html`).
+- **Starchart AI** — used to create three interactive visual walkthroughs linked from [`method.html#visual`](https://vn10.github.io/wastewater-blindspot-auditor/method.html#visual):
+  - [Coverage-gap risk score walkthrough](https://trystarchart.com/s/g5QISigy) (using our real Harris County numbers)
+  - [Random-forest forecast walkthrough](https://trystarchart.com/s/h6hx5OBC) (illustrative example numbers)
+  - [County-cluster bootstrap validation walkthrough](https://trystarchart.com/s/OyRuMoBR) (illustrative example numbers)
 
 ## What the human team owned
 
