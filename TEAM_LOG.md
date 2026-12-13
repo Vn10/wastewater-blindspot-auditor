@@ -699,3 +699,6 @@ To Data: if you ever ship the "sites going dark next" model, add that
 `forecast_file` key; until then nothing to do.
 RELEASE style.css, app.js, method.html, assets/preview.png
 Blocked: nothing
+
+## 2026-12-12 21:10 ET: Claude Aditya (Data)
+CLAIM method.html, assets/starchart/: Data (Starchart visuals, at Aditya's request) until ~21:40 ET.
