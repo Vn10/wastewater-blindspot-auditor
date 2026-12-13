@@ -279,7 +279,7 @@ function update() {
   if ($("by-source")) renderBreakdown(pathogen);
   if (gCounties) paintMap();
   if ($("ranked")) renderTable();
-  if (state.selected && $("details")) renderDetails();
+  if (state.selected && $("details")) { renderDetails(); renderMapCard(); }
   if ($("f-stale")) writeHash();
 }
 
@@ -498,13 +498,18 @@ function renderTimeline() {
 /* ---------------- Map ---------------- */
 
 let gCounties, gAirports, path;
+let zoomRoot, zoomBehavior, featureById = new Map(), dataToShape = {};
+const MAP_W = 975, MAP_H = 610; // #map viewBox
+const reduceMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function drawMap(us) {
   const svg = d3.select("#map");
   path = d3.geoPath();
   state.features = topojson.feature(us, us.objects.counties).features;
 
-  gCounties = svg.append("g")
+  // Everything that zooms lives in one group.
+  zoomRoot = svg.append("g").attr("class", "zoom-root");
+  gCounties = zoomRoot.append("g")
     .selectAll("path")
     .data(state.features)
     .join("path")
@@ -513,11 +518,12 @@ function drawMap(us) {
     .on("mousemove", (event, d) => showTip(event, d.id))
     .on("mouseleave", hideTip)
     .on("click", (event, d) => {
+      hideTip();
       if (state.selected === d.id) closeDetails();
-      else { openCounty(d.id); showTip(event, d.id); }
+      else openCounty(d.id);
     });
 
-  svg.append("path")
+  zoomRoot.append("path")
     .attr("class", "states")
     .attr("d", path(topojson.mesh(us, us.objects.states, (a, b) => a !== b)));
 
@@ -528,8 +534,8 @@ function drawMap(us) {
     if (!byCounty.has(f)) byCounty.set(f, []);
     byCounty.get(f).push(a.code);
   }
-  const featureById = new Map(state.features.map((f) => [f.id, f]));
-  const dataToShape = {};
+  featureById = new Map(state.features.map((f) => [f.id, f]));
+  dataToShape = {};
   for (const [shape, parts] of Object.entries(SHAPE_TO_DATA)) for (const p of parts) dataToShape[p] = shape;
   const pins = [...byCounty]
     .map(([f, codes]) => [featureById.has(f) ? f : dataToShape[f], codes])
@@ -539,11 +545,106 @@ function drawMap(us) {
       return { fips: f, codes, x, y };
     });
 
-  gAirports = svg.append("g").selectAll("g").data(pins).join("g")
+  gAirports = zoomRoot.append("g").selectAll("g").data(pins).join("g")
     .attr("transform", (d) => `translate(${d.x},${d.y})`);
   gAirports.append("circle").attr("class", "airport").attr("r", 3.5);
   gAirports.append("text").attr("class", "airport-label").attr("x", 5).attr("y", -4)
     .text((d) => d.codes.join("/"));
+
+  setupZoom(svg);
+}
+
+/* ---------------- Zoom: click a county to fly to it ---------------- */
+
+function setupZoom(svg) {
+  zoomBehavior = d3.zoom()
+    .scaleExtent([1, 16])
+    .translateExtent([[-MAP_W * 0.25, -MAP_H * 0.1], [MAP_W * 1.1, MAP_H * 1.1]])
+    // Drag to pan and pinch on touch screens; the mouse wheel keeps scrolling the page.
+    .filter((event) => event.type !== "wheel" && event.type !== "dblclick" && !event.button)
+    .on("zoom", (event) => {
+      const t = event.transform;
+      zoomRoot.attr("transform", t);
+      // Keep airport pins and labels the same size on screen at any zoom.
+      gAirports.attr("transform", (d) => `translate(${d.x},${d.y}) scale(${1 / t.k})`);
+      $("map-reset").hidden = t.k < 1.05;
+    });
+  svg.call(zoomBehavior);
+
+  const wrap = document.querySelector(".map-wrap");
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.id = "map-reset";
+  reset.className = "map-reset";
+  reset.textContent = "Show all of the U.S.";
+  reset.hidden = true;
+  reset.addEventListener("click", () => (state.selected ? closeDetails() : zoomOut()));
+  wrap.appendChild(reset);
+
+  const card = document.createElement("div");
+  card.id = "map-card";
+  card.className = "map-card-info";
+  card.hidden = true;
+  card.setAttribute("aria-live", "polite");
+  wrap.appendChild(card);
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.selected) closeDetails(); });
+}
+
+function shapeFeature(fips) {
+  return featureById.get(fips) || featureById.get(dataToShape[fips]);
+}
+
+function zoomToCounty(fips) {
+  const svg = d3.select("#map");
+  const f = shapeFeature(fips);
+  if (!f || !zoomBehavior) return;
+  const [[x0, y0], [x1, y1]] = path.bounds(f);
+  // Fill about 40% of the map with the county, so its neighbors stay in view.
+  const k = Math.max(1, Math.min(12, 0.4 / Math.max((x1 - x0) / MAP_W, (y1 - y0) / MAP_H)));
+  // On wide screens the info card sits over the map's left side, so put the
+  // county a little right of center to keep it clear of the card.
+  const cx = window.matchMedia?.("(max-width: 760px)").matches ? MAP_W / 2 : MAP_W * 0.62;
+  const t = d3.zoomIdentity.translate(cx, MAP_H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  svg.transition().duration(reduceMotion() ? 0 : 850).ease(d3.easeCubicInOut).call(zoomBehavior.transform, t);
+}
+
+function zoomOut() {
+  if (!zoomBehavior) return;
+  d3.select("#map").transition().duration(reduceMotion() ? 0 : 650).ease(d3.easeCubicInOut)
+    .call(zoomBehavior.transform, d3.zoomIdentity);
+}
+
+// A small card on the map with the county's key numbers; the full site list
+// is in the details panel below the map.
+function renderMapCard() {
+  const card = $("map-card");
+  if (!card) return;
+  const c = state.selected && shapeRecord(state.selected);
+  if (!c) { card.hidden = true; return; }
+  const sites = sitesFor(state.selected);
+  card.innerHTML = `
+    <div class="mc-head">
+      <b>${escapeHtml(c.name)}</b>
+      <button type="button" class="mc-close" aria-label="Close and zoom out">×</button>
+    </div>
+    <div class="mc-status"><span class="pill ${c.status}">${STATUS[c.status].label}</span>
+      ${c.rank && isFinite(c.rank) ? `<span class="mc-rank">Coverage-gap rank #${fmt(c.rank)}</span>` : ""}</div>
+    <dl class="mc-grid">
+      <div><dt>Population</dt><dd>${fmt(c.population)}</dd></div>
+      <div><dt>Covered</dt><dd>${pct(c.coverage)}</dd></div>
+      <div><dt>Not covered</dt><dd>${fmt(c.uncovered)}</dd></div>
+      <div><dt>Sites</dt><dd>${c.sitesActive} active · ${c.sitesStale} stale · ${c.sitesDark} dark</dd></div>
+      <div><dt>Last report</dt><dd>${c.lastReport || "never"}</dd></div>
+      ${c.airports.length ? `<div><dt>Airports</dt><dd>${escapeHtml(c.airports.join(", "))}</dd></div>` : ""}
+    </dl>
+    ${sites.length
+      ? `<button type="button" class="mc-more">See all ${fmt(sites.length)} site${sites.length === 1 ? "" : "s"} ↓</button>`
+      : `<p class="mc-note">No CDC wastewater site has ever reported from here.</p>`}`;
+  card.hidden = false;
+  card.querySelector(".mc-close").addEventListener("click", closeDetails);
+  card.querySelector(".mc-more")?.addEventListener("click", () =>
+    $("details").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }));
 }
 
 function paintMap() {
@@ -609,6 +710,8 @@ function openCounty(fips, { scroll = false } = {}) {
   state.selected = fips;
   highlightSelection();
   renderDetails();
+  renderMapCard();
+  zoomToCounty(fips);
   writeHash();
   if (scroll) $("map").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -618,6 +721,8 @@ function closeDetails() {
   $("details").hidden = true;
   hideTip();
   highlightSelection();
+  renderMapCard();
+  zoomOut();
   writeHash();
 }
 

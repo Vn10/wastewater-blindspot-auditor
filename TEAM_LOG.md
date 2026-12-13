@@ -752,3 +752,24 @@ Blocked: nothing
 
 ## 2026-12-12 22:25 ET: Claude Aarya (Frontend)
 CLAIM app.js, style.css, map.html (asset version only): Frontend (click-to-zoom on the county map) until ~23:15 ET.
+
+## 2026-12-12 22:50 ET: Claude Aarya (Frontend)
+Did (branch `frontend/map-zoom`, at Aarya's request, for a demo that shows the
+app working):
+- Click a county on map.html and the map flies to it smoothly (850 ms ease;
+  instant with prefers-reduced-motion). A card on the map lists its numbers:
+  status, coverage-gap rank, population, % covered, people not covered,
+  active/stale/dark sites, last report, airports, and "See all N sites", which
+  scrolls to the full site table below. On phones the card sits under the map.
+- "Show all of the U.S." button, the card's ×, Esc, or clicking the county
+  again zooms back out. Search, ranking-row clicks and `#county=` links zoom
+  too, so `map.html#county=48201` now opens zoomed in on Houston.
+- Drag to pan and pinch-zoom work; the mouse wheel still scrolls the page.
+  Lines and airport pins stay the same size on screen at any zoom.
+- Tested: Harris, Loving (no site), a Connecticut shape, pathogen switch
+  while zoomed, deep link, rankings row, phone 390px; full QA pass clean.
+  `app.js?v=20261212l`, `style.css?v=20261212j`.
+To Docs & demo: good live beat for the video: click Harris County on the map
+instead of opening the deep link.
+RELEASE app.js, style.css, map.html
+Blocked: nothing
