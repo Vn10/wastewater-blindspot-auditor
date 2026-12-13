@@ -31,47 +31,37 @@
 
 ---
 
-## The 1:50 Script
+## The 1:50 Script (~240 spoken words — true 1:45 pacing)
 
-### 0:00–0:28 — The Smoke Detector & "After the headlines." *(Page: **Overview** — `index.html`)*
+### 0:00–0:26 — The Smoke Detector & "After the headlines." *(Page: **Overview** — `index.html`)*
 *(Optional 3-speaker split: **Varun**)*
 
-> "Sewage is a giant smoke detector for outbreaks—catching COVID, flu, RSV, measles, and bird flu days to weeks before hospitals fill up.
+> "Sewage is a city-wide smoke detector—catching COVID, flu, RSV, measles, and bird flu days to weeks before hospitals fill up.
 >
-> During COVID, the U.S. built nearly two thousand public testing sites. Look at this chart at the top of **Undercurrent**: **about a fifth fewer sites are reporting now than at the June 2023 peak**—291 fewer sites by November 2026—while program funding has faced repeated threats.
->
-> The problem: CDC's dashboard only shows sites that *still report*. Nobody can easily see where the batteries died. So we built a live watchdog from 100% real federal data."
+> During COVID, America built nearly 2,000 public testing sites. After the headlines faded, **about a fifth fewer sites kept reporting**—291 fewer than the June 2023 peak. CDC's dashboard skips over silent sites, so we built **Undercurrent** from 100% real federal data."
 
-### 0:28–0:58 — The Map & Houston Deep Dive *(Click **Map** -> `map.html`)*
+### 0:26–0:56 — The Map, Houston & Pathogen Switch *(Click **Map** -> `map.html`)*
 *(Optional 3-speaker split: **Aarya**)*
 
-> "Across all six public CDC pathogen datasets, **58% of Americans** live outside active public coverage—even by CDC's own count of 147 million people, **under half are covered**. **752 of 1,976 sites** have gone dark, **2,028 counties** have never had a CDC site, and **7 major airport hubs**—including Fort Lauderdale, Tampa, New Orleans, and Nashville—have zero active monitoring.
->
-> Search **Harris County, Texas**—our #1 gap."
+> "Across all six CDC pathogen datasets, **58% of Americans** lack active public coverage—even by CDC's own 147-million count, under half are covered. **752 of 1,976 sites** went dark, and **7 major airport hubs**—including Fort Lauderdale, Tampa, New Orleans, and Nashville—have zero active monitoring."
 
-*(Action: Type **"Harris County, Texas"** or jump to `map.html#county=48201` to open the county details panel.)*
+*(Action: Jump to `map.html#county=48201`, then flip **Pathogen** to **H5 bird flu** or **Mpox** for 3 seconds.)*
 
-> "Houston—home to `IAH` and `HOU`—had 71 CDC sites. **66 have gone dark**: 50 stopped in May 2026 and 13 more in August, leaving **3.95 million people** uncovered. One click copies a shareable link for a reporter or health official."
+> "In Houston—#1 on our list—**66 of 71 sites went dark**, leaving 3.95 million people and two airports exposed. Flip to **H5 bird flu** or **Mpox**, and coverage drops by half."
 
-### 0:58–1:28 — Accountability, Export & Forecast *(Click **Rankings** -> `rankings.html`, then brief glance at `forecast.html`)*
+### 0:56–1:26 — Coverage Gaps, Budget Planner & Forecast *(Click **Planner** -> `budget.html`, flash **Forecast** -> `forecast.html`)*
 *(Optional 3-speaker split: **Aditya**)*
 
-> "Our ranked table scores every county by uncovered population, doubled for major airport hubs—putting **Broward (`FLL`)** and **Hillsborough (`TPA`)** right behind Houston after both went 100% dark in June 2025.
+> "Our **Coverage gaps** table shows Biobot is 100% dark, Verily dropped from 126 to 60 active sites in October, and half of all dark sites went quiet in 2025–2026—exportable in one CSV click.
 >
-> Below, we show *who* stopped and *when*: CDC's Biobot contract is 100% dark, Verily dropped from 126 to 60 active sites in October 2026, and **half of all dark sites—377 of 752—went quiet in 2025–2026**."
+> Because budgets are tight, our **Planner** simulates where the next 10 revived sites protect the most people and airport hubs—and our **Forecast** predicts viral activity two weeks ahead, beating naive baselines by 6% on tested counties while honestly showing where neighbor estimates fall short."
 
-*(Action: Filter to **Florida** briefly, click **Download CSV**, then click **Forecast** for 3 seconds.)*
-
-> "One click exports a clean priority CSV—and we also added a two-week viral activity forecast that beats the naive baseline by a small but real margin on tested counties, and openly shows where it doesn't."
-
-### 1:28–1:50 — Honesty, Visual Walkthroughs, Permanent Watchdog & Close *(Click **Method** -> `method.html`)*
+### 1:26–1:50 — Honesty, Permanent Watchdog & Close *(Click **Method** -> `method.html`)*
 *(Optional 3-speaker split: **Varun**)*
 
-> "On **Method**, we state our limits clearly—public CDC data only, no private state labs, and no public site-level data for polio or norovirus—and link three interactive Starchart visual walkthroughs explaining our risk score, random forest, and bootstrap checks."
-
-*(Optional 5-second beat: hover/flash `method.html#visual` Starchart links.)*
-
-> "And this isn't a one-day snapshot: a daily **GitHub Action** re-runs our zero-dependency Python pipeline every morning at $0/month—flagging the next county the moment it goes quiet. Thank you."
+> "On **Method**, we state our limits plainly—CDC public data only, no site-level polio or norovirus data—with interactive Starchart walkthroughs of our math.
+>
+> And a daily **GitHub Action** re-runs the entire audit every morning at zero dollars a month—catching the next county the moment it goes quiet. Thank you."
 
 ---
 
