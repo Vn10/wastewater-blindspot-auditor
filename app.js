@@ -9,7 +9,6 @@
 const MAP_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-albers-10m.json";
 const DATA_URL = "data/audit_data.json";
 const AIRPORTS_URL = "data/major_airports.json";
-const FORECAST_URL = "data/forecast.json"; // optional: Data's "which sites go dark next" model
 
 const STATUS = {
   active: { label: "Active", color: "var(--active)" },
@@ -70,13 +69,18 @@ async function init() {
     return location.replace(OLD_SECTIONS[section]);
   }
   const hasMap = !!$("map");
-  const [data, airportFile, us, forecast] = await Promise.all([
+  const [data, airportFile, us] = await Promise.all([
     fetchJson(DATA_URL, { ttlMs: 600000 }),
     fetchJson(AIRPORTS_URL, { ttlMs: 600000 }),
     hasMap ? fetchJson(MAP_URL, { immutable: true }) : null,
-    fetchJson(FORECAST_URL, { ttlMs: 600000 }).catch(() => null), // missing file = no forecast UI
   ]);
   state.data = data;
+  // The "which sites go dark next" forecast is optional. Data turns it on by
+  // adding "forecast_file": "data/forecast.json" to audit_data.json, so pages
+  // never request a file that isn't there (a 404 shows as an error).
+  const forecast = data.forecast_file && (hasMap || $("ranked"))
+    ? await fetchJson(data.forecast_file, { ttlMs: 600000 }).catch(() => null)
+    : null;
   state.forecast = forecast && forecast.sites && forecast.counties ? forecast : null;
   state.airports = airportFile.airports || [];
 
