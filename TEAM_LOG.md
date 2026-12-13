@@ -749,3 +749,6 @@ Next: Sunday after the 11:17 UTC data refresh, I'll recheck the live site and
 redraw `assets/preview.png` if the headline numbers (58% / 752 / 19%) changed.
 RELEASE method.html, app.js
 Blocked: nothing
+
+## 2026-12-12 22:25 ET: Claude Aarya (Frontend)
+CLAIM app.js, style.css, map.html (asset version only): Frontend (click-to-zoom on the county map) until ~23:15 ET.
