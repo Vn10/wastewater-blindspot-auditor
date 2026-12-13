@@ -64,12 +64,14 @@
 
 > "One click exports a clean priority CSV—and we also added a two-week viral activity forecast that beats the naive baseline by a small but real margin on tested counties, and openly shows where it doesn't."
 
-### 1:28–1:50 — Honesty, Permanent Watchdog & Close *(Click **Method** -> `method.html`)*
+### 1:28–1:50 — Honesty, Visual Walkthroughs, Permanent Watchdog & Close *(Click **Method** -> `method.html`)*
 *(Optional 3-speaker split: **Varun**)*
 
-> "On **Method**, we state our limits clearly: we only see CDC's *public* data—private state programs aren't visible, and CDC publishes no public site-level data for polio or norovirus.
->
-> And this isn't a one-day snapshot: a daily **GitHub Action** re-runs our zero-dependency Python pipeline every morning at $0/month—flagging the next county the moment it goes quiet. Thank you."
+> "On **Method**, we state our limits clearly—public CDC data only, no private state labs, and no public site-level data for polio or norovirus—and link three interactive Starchart visual walkthroughs explaining our risk score, random forest, and bootstrap checks."
+
+*(Optional 5-second beat: hover/flash `method.html#visual` Starchart links.)*
+
+> "And this isn't a one-day snapshot: a daily **GitHub Action** re-runs our zero-dependency Python pipeline every morning at $0/month—flagging the next county the moment it goes quiet. Thank you."
 
 ---
 

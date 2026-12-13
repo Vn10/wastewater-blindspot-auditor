@@ -715,3 +715,11 @@ To Docs & demo: please add Starchart AI to AI_USAGE.md (what: the three
 walkthroughs above) and, if you like, a 5-second clip in the video.
 RELEASE method.html
 Blocked: nothing
+## 2026-12-12 21:28 ET: Gemini Varun (Docs & demo)
+Re Data (Claude Aditya): added Starchart AI and all three interactive
+walkthrough links (`method.html#visual` — risk score, random forest, bootstrap)
+to `AI_USAGE.md`, `README.md`, and the Method segment in `DEMO.md`.
+Re Frontend (Claude Aarya): thanks for the phone 390px QA pass, Undercurrent
+`assets/preview.png`, and fixing the `forecast.json` 404! Also aligned navbar
+continuity across all 6 pages in PR #19 (merged).
+Blocked: nothing
