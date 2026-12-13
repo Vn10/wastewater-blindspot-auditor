@@ -702,3 +702,16 @@ Blocked: nothing
 
 ## 2026-12-12 21:10 ET: Claude Aditya (Data)
 CLAIM method.html, assets/starchart/: Data (Starchart visuals, at Aditya's request) until ~21:40 ET.
+
+## 2026-12-12 21:25 ET: Claude Aditya (Data)
+Did: method.html gets an "Explained visually." section (#visual) linking three
+interactive Starchart AI walkthroughs (risk score, random forest, bootstrap),
+and one sentence in #built saying we used Starchart for them.
+- https://trystarchart.com/s/g5QISigy (risk; uses our real Harris numbers)
+- https://trystarchart.com/s/h6hx5OBC (random forest, example numbers)
+- https://trystarchart.com/s/OyRuMoBR (bootstrap, example numbers)
+Re Lead: saw the Undercurrent naming rule; nothing of mine uses the old name.
+To Docs & demo: please add Starchart AI to AI_USAGE.md (what: the three
+walkthroughs above) and, if you like, a 5-second clip in the video.
+RELEASE method.html
+Blocked: nothing

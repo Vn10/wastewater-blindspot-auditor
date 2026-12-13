@@ -89,6 +89,16 @@
       <p class="note" id="method-note"></p>
     </section>
 
+    <section class="block" id="visual">
+      <h2>Explained visually.</h2>
+      <p>Interactive walkthroughs made with <a href="https://trystarchart.com/">Starchart AI</a>. Open one, step through it and drag the sliders. They use example numbers to show the idea, except where noted.</p>
+      <ol class="rows static">
+        <li><span class="num">01</span><span class="t"><a href="https://trystarchart.com/s/g5QISigy" target="_blank" rel="noopener">The risk score.</a></span><span class="d">Uncovered people, doubled for a major airport. Marks Harris County, Texas: 3.95 million uncovered, two airports, risk 7.9 million (our real numbers).</span></li>
+        <li><span class="num">02</span><span class="t"><a href="https://trystarchart.com/s/h6hx5OBC" target="_blank" rel="noopener">The random forest.</a></span><span class="d">How many small decision trees, each using a county's level now, its neighbors' level and its trend, average into one two-week forecast, compared with "same as now".</span></li>
+        <li><span class="num">03</span><span class="t"><a href="https://trystarchart.com/s/OyRuMoBR" target="_blank" rel="noopener">The bootstrap.</a></span><span class="d">Why we resample whole counties 1,000 times, and why a 95% interval that crosses zero means "not clearly better", as with our estimates for untested counties.</span></li>
+      </ol>
+    </section>
+
     <section class="block ">
       <h2>What this can't see.</h2>
       <ul class="caveats" id="caveats"></ul>
@@ -118,7 +128,7 @@
       <p>Built in 24 hours by a student team. As the rules ask, we disclose our AI use:
         we used <b>Claude</b> (Anthropic) and <b>Gemini</b> (Google) as coding and writing assistants. They wrote much
         of the data pipeline and this site under our direction, checked the numbers against CDC's own published
-        figures, and drafted documentation. The team chose the problem, made the design and method decisions, and
+        figures, and drafted documentation. We used <b>Starchart AI</b> to make the visual walkthroughs <a href="#visual">above</a>. The team chose the problem, made the design and method decisions, and
         reviewed the results. The full history is public on
         <a href="https://github.com/Vn10/wastewater-blindspot-auditor">GitHub</a>.</p>
     </section>
