@@ -586,6 +586,7 @@ button:active { transform: scale(0.975); }
 }
 .map-card-info {
   position: absolute; left: 20px; bottom: 20px; z-index: 4; width: min(330px, calc(100% - 40px));
+  max-height: calc(100% - 40px); overflow-y: auto;
   padding: 14px 16px; border-radius: 16px; font-size: 13px; color: var(--ink);
   background: color-mix(in srgb, var(--elevated) 90%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
@@ -610,4 +611,13 @@ button:active { transform: scale(0.975); }
   .map-reset { top: 12px; right: 12px; }
   .map-card-info { position: static; width: auto; margin-top: 10px; animation: none; }
 }
+#map .state-outline { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map-card-info .mc-sub { color: var(--muted); font-size: 11px; margin: 0 0 4px; }
+.map-card-info .mc-pathogens { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 3px; }
+.map-card-info .mc-pathogens li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
+.map-card-info .mc-pathogens li.picked { font-weight: 600; }
+.map-card-info .mc-pv { color: var(--muted); font-variant-numeric: tabular-nums; }
+.map-card-info .mc-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--none); }
+.map-card-info .mc-dot.active { background: var(--active); }
+.map-card-info .mc-dot.dark { background: var(--dark); }
 @media (prefers-reduced-motion: reduce) { .map-card-info { animation: none; } }

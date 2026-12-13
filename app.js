@@ -110,8 +110,11 @@ async function init() {
   $("f-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") onSearch(); });
   $("d-close")?.addEventListener("click", closeDetails);
   $("d-share")?.addEventListener("click", copyLink);
+  // Picking a state flies the map to it (after the filter has been applied).
+  if (hasMap) $("f-state")?.addEventListener("change", onStateChange);
   update();
   if (startCounty && (shapeRecord(startCounty))) openCounty(startCounty, { scroll: true });
+  else if (hasMap && $("f-state")?.value) zoomToView();
 }
 
 async function fetchJson(url, { immutable = false, ttlMs = 0 } = {}) {
@@ -499,6 +502,7 @@ function renderTimeline() {
 
 let gCounties, gAirports, path;
 let zoomRoot, zoomBehavior, featureById = new Map(), dataToShape = {};
+let stateFeatures = new Map(), stateOutline; // state name -> us-atlas state shape
 const MAP_W = 975, MAP_H = 610; // #map viewBox
 const reduceMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -526,6 +530,9 @@ function drawMap(us) {
   zoomRoot.append("path")
     .attr("class", "states")
     .attr("d", path(topojson.mesh(us, us.objects.states, (a, b) => a !== b)));
+  for (const f of topojson.feature(us, us.objects.states).features) stateFeatures.set(f.properties.name, f);
+  // Outline of the state picked in the State filter.
+  stateOutline = zoomRoot.append("path").attr("class", "state-outline").attr("d", null);
 
   // One marker per county, so JFK/LGA, ORD/MDW etc. share a pin.
   const byCounty = new Map();
@@ -578,7 +585,11 @@ function setupZoom(svg) {
   reset.className = "map-reset";
   reset.textContent = "Show all of the U.S.";
   reset.hidden = true;
-  reset.addEventListener("click", () => (state.selected ? closeDetails() : zoomOut()));
+  reset.addEventListener("click", () => {
+    // "Show all of the U.S." clears the state filter too.
+    if ($("f-state")?.value) { $("f-state").value = ""; state.selected = null; update(); }
+    if (state.selected) closeDetails(); else zoomToView();
+  });
   wrap.appendChild(reset);
 
   const card = document.createElement("div");
@@ -596,15 +607,41 @@ function shapeFeature(fips) {
 }
 
 function zoomToCounty(fips) {
-  const svg = d3.select("#map");
   const f = shapeFeature(fips);
-  if (!f || !zoomBehavior) return;
-  const [[x0, y0], [x1, y1]] = path.bounds(f);
   // Fill about 40% of the map with the county, so its neighbors stay in view.
-  const k = Math.max(1, Math.min(12, 0.4 / Math.max((x1 - x0) / MAP_W, (y1 - y0) / MAP_H)));
+  if (f) zoomToFeature(f, 0.4, true);
+}
+
+// Fly to the selected state, or back out to the whole country.
+function zoomToView() {
+  const name = $("f-state")?.value;
+  const f = name && stateFeatures.get(name);
+  if (stateOutline) stateOutline.attr("d", f ? path(f) : null);
+  if (f) zoomToFeature(f, 0.85, false);
+  else zoomOut();
+}
+
+function onStateChange() {
+  // A new state replaces the open county, if any.
+  if (state.selected) {
+    state.selected = null;
+    $("details").hidden = true;
+    hideTip();
+    highlightSelection();
+    renderMapCard();
+    writeHash();
+  }
+  zoomToView();
+}
+
+function zoomToFeature(f, fill, leaveRoomForCard) {
+  const svg = d3.select("#map");
+  if (!zoomBehavior) return;
+  const [[x0, y0], [x1, y1]] = path.bounds(f);
+  const k = Math.max(1, Math.min(12, fill / Math.max((x1 - x0) / MAP_W, (y1 - y0) / MAP_H)));
   // On wide screens the info card sits over the map's left side, so put the
   // county a little right of center to keep it clear of the card.
-  const cx = window.matchMedia?.("(max-width: 760px)").matches ? MAP_W / 2 : MAP_W * 0.62;
+  const cx = !leaveRoomForCard || window.matchMedia?.("(max-width: 760px)").matches ? MAP_W / 2 : MAP_W * 0.62;
   const t = d3.zoomIdentity.translate(cx, MAP_H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   svg.transition().duration(reduceMotion() ? 0 : 850).ease(d3.easeCubicInOut).call(zoomBehavior.transform, t);
 }
@@ -613,6 +650,27 @@ function zoomOut() {
   if (!zoomBehavior) return;
   d3.select("#map").transition().duration(reduceMotion() ? 0 : 650).ease(d3.easeCubicInOut)
     .call(zoomBehavior.transform, d3.zoomIdentity);
+}
+
+// Which pathogens this county's sites test for, and how many of those sites
+// are still active (one heartbeat per site, as everywhere on the site).
+function pathogenRows(fips) {
+  const codes = state.results[fips] ? [fips] : SHAPE_TO_DATA[fips] || [];
+  const sites = new Map();
+  for (const f of codes) for (const s of state.countySites[f] || []) sites.set(s.site_id, s);
+  if (!sites.size) return "";
+  const order = [...$("f-pathogen")?.options || []].map((o) => o.value).filter(Boolean);
+  const names = order.length ? order : ["COVID-19", "Influenza A", "RSV", "H5 bird flu", "Measles", "Mpox"];
+  const picked = activePathogen();
+  const rows = names.map((name) => {
+    const testing = [...sites.values()].filter((s) => (s.pathogens || []).includes(name));
+    const active = testing.filter((s) => s._status === "active").length;
+    const cls = active ? "active" : testing.length ? "dark" : "none";
+    const text = !testing.length ? "not tested"
+      : active ? `${active} of ${testing.length} active` : `${testing.length} site${testing.length === 1 ? "" : "s"}, none active`;
+    return `<li class="${name === picked ? "picked" : ""}"><span class="mc-dot ${cls}"></span><span>${escapeHtml(name)}</span><span class="mc-pv">${text}</span></li>`;
+  }).join("");
+  return `<div class="mc-sub">Tests for</div><ul class="mc-pathogens">${rows}</ul>`;
 }
 
 // A small card on the map with the county's key numbers; the full site list
@@ -638,6 +696,7 @@ function renderMapCard() {
       <div><dt>Last report</dt><dd>${c.lastReport || "never"}</dd></div>
       ${c.airports.length ? `<div><dt>Airports</dt><dd>${escapeHtml(c.airports.join(", "))}</dd></div>` : ""}
     </dl>
+    ${pathogenRows(state.selected)}
     ${sites.length
       ? `<button type="button" class="mc-more">See all ${fmt(sites.length)} site${sites.length === 1 ? "" : "s"} ↓</button>`
       : `<p class="mc-note">No CDC wastewater site has ever reported from here.</p>`}`;
@@ -722,7 +781,7 @@ function closeDetails() {
   hideTip();
   highlightSelection();
   renderMapCard();
-  zoomOut();
+  zoomToView();
   writeHash();
 }
 
