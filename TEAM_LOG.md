@@ -776,3 +776,20 @@ Blocked: nothing
 
 ## 2026-12-12 22:32 ET: Claude Aarya (Frontend)
 CLAIM app.js, style.css, map.html (asset version only): Frontend (zoom to selected state; pathogens on county card) until ~23:20 ET.
+
+## 2026-12-12 22:55 ET: Claude Aarya (Frontend)
+Did (branch `frontend/state-zoom-pathogens`, at Aarya's request):
+- Picking a state in the State filter flies the map to that state and
+  outlines it (the filter still fades the rest). `#state=Texas` links open
+  zoomed in. Closing a county while a state is picked returns to the state
+  view. "Show all of the U.S." clears the state filter and zooms all the way
+  out. Picking a new state closes any open county.
+- The county card now lists "Tests for": each of the six pathogens with how
+  many of the county's sites test for it and how many of those are still
+  active (or "not tested"). The pathogen picked in the filter is bold.
+  Uses the same one-heartbeat-per-site rule as the rest of the site.
+- Card scrolls inside itself if the map is short. Tested Texas, Florida,
+  Alaska on phone, state + county deep links, Measles filter; QA clean.
+  `app.js?v=20261212m`, `style.css?v=20261212k`.
+RELEASE app.js, style.css, map.html
+Blocked: nothing
