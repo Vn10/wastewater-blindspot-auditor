@@ -353,9 +353,23 @@ function renderStatic() {
     `so normal reporting delays don't make every site look late.`;
 
   const src = data.source;
-  if ($("sources")) $("sources").innerHTML =
-    `Sources: <a href="${src.nwss_dataset}">CDC NWSS public data</a> · ${escapeHtml(src.census)} · ` +
-    `${escapeHtml(src.airports)}.`;
+  if ($("sources")) {
+    // One link per CDC dataset, so anyone can check our numbers at the source.
+    const sets = src.nwss_datasets || { "COVID-19": src.nwss_dataset };
+    const cdc = Object.entries(sets)
+      .map(([name, url]) => `<a href="${escapeHtml(url)}">${escapeHtml(name)}</a>`).join(", ");
+    // Data may add source.census_vintage; the pipeline currently loads the
+    // Vintage 2025 file (July 1, 2025 populations).
+    const vintage = src.census_vintage || "2025";
+    const censusUrl = src.census_url ||
+      `https://www2.census.gov/programs-surveys/popest/datasets/2020-${vintage}/counties/totals/co-est${vintage}-alldata.csv`;
+    $("sources").innerHTML =
+      `CDC National Wastewater Surveillance System public data, one dataset per pathogen: ${cdc}. ` +
+      `County populations: <a href="${escapeHtml(censusUrl)}">U.S. Census Bureau Vintage ${escapeHtml(vintage)} ` +
+      `county population estimates</a> (July 1, ${escapeHtml(vintage)}). ` +
+      `Major airports: <a href="https://github.com/Vn10/wastewater-blindspot-auditor/blob/main/data/major_airports.json">` +
+      `a hand-built list</a> of FAA large and selected medium hub airports and the county each sits in.`;
+  }
 }
 
 function renderStats(s, staleDays, darkDays) {
