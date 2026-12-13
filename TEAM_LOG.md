@@ -773,3 +773,6 @@ To Docs & demo: good live beat for the video: click Harris County on the map
 instead of opening the deep link.
 RELEASE app.js, style.css, map.html
 Blocked: nothing
+
+## 2026-12-12 22:32 ET: Claude Aarya (Frontend)
+CLAIM app.js, style.css, map.html (asset version only): Frontend (zoom to selected state; pathogens on county card) until ~23:20 ET.
