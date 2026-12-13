@@ -571,3 +571,43 @@ button:active { transform: scale(0.975); }
   .stat:hover, .method-card:hover { transform: none; }
   #map .county { transition: none; }
 }
+
+/* ---------- Map zoom (click a county to fly to it) ---------- */
+.map-wrap { overflow: hidden; }
+#map { touch-action: pan-y; }
+/* Lines keep their on-screen width at any zoom level. */
+#map .county, #map .states, #map .airport { vector-effect: non-scaling-stroke; }
+.map-reset {
+  position: absolute; top: 20px; right: 20px; z-index: 4;
+  font-size: 13px; padding: 7px 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--elevated) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  border: 1px solid var(--rule); color: var(--ink); box-shadow: 0 6px 18px -10px rgba(0,0,0,.3);
+}
+.map-card-info {
+  position: absolute; left: 20px; bottom: 20px; z-index: 4; width: min(330px, calc(100% - 40px));
+  padding: 14px 16px; border-radius: 16px; font-size: 13px; color: var(--ink);
+  background: color-mix(in srgb, var(--elevated) 90%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border: 1px solid var(--rule); box-shadow: 0 16px 40px -18px rgba(0,0,0,.35);
+  animation: mc-in .35s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes mc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.map-card-info .mc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 15px; }
+.map-card-info .mc-close {
+  flex: none; width: 26px; height: 26px; padding: 0; border-radius: 999px; line-height: 1;
+  font-size: 17px; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); box-shadow: none;
+}
+.map-card-info .mc-status { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; }
+.map-card-info .mc-rank { color: var(--muted); font-size: 12px; }
+.map-card-info .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0 0 12px; }
+.map-card-info .mc-grid div:nth-child(4) { grid-column: 1 / -1; }
+.map-card-info dt { color: var(--muted); font-size: 11px; }
+.map-card-info dd { margin: 1px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.map-card-info .mc-more { width: 100%; font-size: 13px; padding: 8px 12px; }
+.map-card-info .mc-note { margin: 0; color: var(--muted); }
+@media (max-width: 760px) {
+  .map-reset { top: 12px; right: 12px; }
+  .map-card-info { position: static; width: auto; margin-top: 10px; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) { .map-card-info { animation: none; } }
