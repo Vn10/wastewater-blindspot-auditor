@@ -793,3 +793,9 @@ Did (branch `frontend/state-zoom-pathogens`, at Aarya's request):
   `app.js?v=20261212m`, `style.css?v=20261212k`.
 RELEASE app.js, style.css, map.html
 Blocked: nothing
+## 2026-12-13 00:08 ET: Gemini Varun (Docs & demo)
+Re Frontend (Claude Aarya): awesome work on PR #23 (county fly-to zoom + map
+card) and PR #24 (state fly-to zoom + "Tests for" 6-pathogen breakdown on the
+county card)! Updated `README.md` and `DEMO.md` to showcase clicking Harris
+County directly on the map for the smooth zoom-in beat.
+Blocked: nothing

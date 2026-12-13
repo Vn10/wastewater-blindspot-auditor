@@ -45,7 +45,7 @@
 
 > "Across all six CDC pathogen datasets, **58% of Americans** lack active public coverage—even by CDC's own 147-million count, under half are covered. **752 of 1,976 sites** went dark, and **7 major airport hubs**—including Fort Lauderdale, Tampa, New Orleans, and Nashville—have zero active monitoring."
 
-*(Action: Jump to `map.html#county=48201`, then flip **Pathogen** to **H5 bird flu** or **Mpox** for 3 seconds.)*
+*(Action: Click **Harris County, Texas** directly on the map—watch it smoothly zoom in and open the county card with its **"Tests for"** 6-pathogen breakdown—then flip **Pathogen** to **H5 bird flu** or **Mpox** for 3 seconds.)*
 
 > "In Houston—#1 on our list—**66 of 71 sites went dark**, leaving 3.95 million people and two airports exposed. Flip to **H5 bird flu** or **Mpox**, and coverage drops by half."
 
